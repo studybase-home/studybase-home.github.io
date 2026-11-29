@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全単語ドリル（L01〜L09）</title>
+<style>
+  :root {
+    --ink: #1f2430; --ink-soft: #5b6472; --accent: #2563eb; --accent-soft: #e8effd;
+    --ok: #15803d; --ok-bg: #e7f6ec; --ng: #dc2626; --ng-bg: #fdecec;
+    --card: #ffffff; --line: #e3e7ee; --gold: #d97706;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #f4f6fa; color: var(--ink); padding: max(14px, env(safe-area-inset-top)) 14px 40px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  a.back { color: var(--accent); text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+  h1 { font-size: 1.7rem; margin: 8px 0 2px; }
+  .subtitle { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 18px; margin: 12px 0; box-shadow: 0 1px 3px rgba(20,30,60,.05); }
+  .master-box { text-align: center; }
+  .master-num { font-size: 1.5rem; font-weight: 800; }
+  .master-num .gold { color: var(--gold); }
+  .bar { height: 12px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+  .bar > div { height: 100%; background: var(--gold); border-radius: 999px; transition: width .3s; }
+  .note { color: var(--ink-soft); font-size: 0.85rem; text-align: center; margin: 8px 0 0; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+    font-size: 1.05rem; font-weight: 700; min-height: 52px; padding: 10px 16px; width: 100%; }
+  .start-btn { background: var(--accent); color: #fff; margin: 6px 0; }
+  .wide-btn { background: var(--accent-soft); color: var(--accent); margin: 6px 0; }
+  .ghost-btn { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); margin: 6px 0; font-weight: 600; }
+  .ghost-btn.dontknow { color: #c0392b; border-color: #e5b4ae; }
+  .mode-toggle { display: flex; gap: 8px; margin: 0 0 12px; }
+  .mode-toggle button { flex: 1; padding: 12px 6px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; font-size: 1rem; font-weight: 800; color: var(--ink-soft); min-height: 48px; width: auto; }
+  .mode-toggle button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg-label { font-size: 0.85rem; color: var(--ink-soft); font-weight: 700; margin: 14px 0 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { width: auto; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line);
+    background: #fff; font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .quiz-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); font-size: 0.9rem; margin: 6px 2px; }
+  .top-btn { width: auto; min-height: 44px; padding: 8px 14px; font-size: 0.9rem; background: #fff; border: 1px solid var(--line); color: var(--ink-soft); }
+  .q-label { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 4px; }
+  .fail-badge { color: var(--ng); font-size: 0.85rem; font-weight: 700; margin: 2px 0 0; min-height: 1.2em; }
+  .q-jp { font-size: 1.25rem; font-weight: 700; margin: 4px 0 10px; line-height: 1.5; }
+  .sentence { font-size: 1.3rem; line-height: 2.1; font-weight: 600; }
+  .sentence input { font-family: inherit; font-size: 1.2rem; font-weight: 700; color: var(--ink);
+    border: none; border-bottom: 3px solid var(--accent); background: #eef3fe; border-radius: 6px 6px 0 0;
+    padding: 2px 6px; margin: 0 2px; text-align: center; }
+  .sentence input:focus { outline: none; background: #dbe7fd; }
+  .sentence input.ok { border-bottom-color: var(--ok); background: var(--ok-bg); }
+  .sentence input.ng { border-bottom-color: var(--ng); background: var(--ng-bg); }
+  .blank-slot { display: inline-block; border-bottom: 3px solid var(--accent); color: var(--accent);
+    font-weight: 800; padding: 0 4px; margin: 0 2px; min-width: 3em; text-align: center; }
+  .result { border-radius: 12px; padding: 14px; margin: 12px 0; font-weight: 700; display: none; }
+  .result.ok { background: var(--ok-bg); color: var(--ok); display: block; }
+  .result.ng { background: var(--ng-bg); color: var(--ng); display: block; }
+  .result .full { color: var(--ink); font-size: 1.15rem; margin-top: 6px; }
+  .judge-row { display: flex; gap: 10px; margin-top: 12px; }
+  .judge-row button { flex: 1; min-height: 56px; font-size: 1.15rem; font-weight: 800; }
+  .ok-btn { background: #15803d; color: #fff; }
+  .ng-btn { background: #dc2626; color: #fff; }
+  .speak-btn { background: #fff; border: 2px solid var(--accent); color: var(--accent); border-radius: 999px;
+    width: auto; min-height: 48px; padding: 8px 20px; font-size: 1rem; display: block; margin: 12px auto 2px; }
+  .done-box { text-align: center; }
+  .done-box h2 { margin: 4px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">‹ RYU学習ポータルに戻る</a>
+  <h1>全単語ドリル</h1>
+  <p class="subtitle">2学期期末考査用 全単語（L01〜L09・全210問）— 日本語を見て、英文の空欄をうめる</p>
+
+  <div id="screen-home">
+    <div class="mode-toggle">
+      <button id="mode-type">✍️ タイピング</button>
+      <button id="mode-oral">🗣 口頭で答える</button>
+    </div>
+    <div class="card master-box">
+      <div class="master-num">できた <span class="gold" id="done-count">0</span> / 210 問</div>
+      <div class="bar"><div id="done-bar" style="width:0%"></div></div>
+      <p class="note">「できた」は、タイピングで正解したときだけ付きます。口頭で「できた」でも付きません。口頭で「できなかった」ときは、間違えた回数に数えます。</p>
+    </div>
+    <p class="seg-label">レッスン</p>
+    <div class="chip-row" id="lesson-chips"></div>
+    <p class="seg-label">出題の順番</p>
+    <div class="chip-row" id="order-chips">
+      <button class="chip" data-order="fail">間違いが多い順</button>
+      <button class="chip" data-order="shuffle">シャッフル</button>
+      <button class="chip" data-order="print">プリントの順番</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="start-btn" id="start-all">全問スタート</button>
+    <button class="wide-btn" id="start-weak">苦手だけ</button>
+  </div>
+
+  <div id="screen-quiz" style="display:none">
+    <div class="quiz-head">
+      <span id="quiz-label"></span><span id="q-count"></span>
+      <button class="top-btn btn-top">トップに戻る</button>
+    </div>
+    <div class="card">
+      <p class="q-label" id="q-label"></p>
+      <p class="fail-badge" id="fail-badge"></p>
+      <p class="q-jp" id="q-jp"></p>
+      <div class="sentence" id="sentence"></div>
+      <div id="type-controls">
+        <button class="start-btn" id="btn-check" style="margin-top:16px">答え合わせ</button>
+        <button class="ghost-btn dontknow" id="btn-dontknow">わからない</button>
+      </div>
+      <div id="oral-controls" style="display:none">
+        <button class="start-btn" id="btn-reveal" style="margin-top:16px">答えを見る</button>
+        <div class="judge-row" id="judge-row" style="display:none">
+          <button class="ok-btn" id="btn-judge-ok">できた</button>
+          <button class="ng-btn" id="btn-judge-ng">できなかった</button>
+        </div>
+      </div>
+      <div class="result" id="result"></div>
+      <button class="start-btn" id="btn-next" style="display:none">次の問題へ</button>
+      <button class="ghost-btn" id="btn-skip">スキップ</button>
+    </div>
+  </div>
+
+  <div id="screen-done" style="display:none">
+    <div class="card done-box">
+      <h2>🎉 一周おわり</h2>
+      <p id="done-msg"></p>
+      <button class="start-btn btn-top">トップに戻る</button>
+    </div>
+  </div>
+</div>
+<script>
+var ITEMS = [{"id": "z342", "no": 342, "lesson": "L01", "g": "L01", "jp": "私はニューヨーク出身です。", "segs": ["I'm from ", " ", "."], "ans": ["New", "York"], "full": "I'm from New York."}, {"id": "z343", "no": 343, "lesson": "L01", "g": "L01", "jp": "あなたはシドニー出身ですか。", "segs": ["Are you from ", "?"], "ans": ["Sydney"], "full": "Are you from Sydney?"}, {"id": "z344", "no": 344, "lesson": "L01", "g": "L01", "jp": "彼女はペキン出身です。", "segs": ["She's from ", "."], "ans": ["Beijing"], "full": "She's from Beijing."}, {"id": "z345", "no": 345, "lesson": "L01", "g": "L01", "jp": "彼はパリ出身です。", "segs": ["He's from ", "."], "ans": ["Paris"], "full": "He's from Paris."}, {"id": "z346", "no": 346, "lesson": "L01", "g": "L01", "jp": "あの生徒はロンドン出身です。", "segs": ["That student is from ", "."], "ans": ["London"], "full": "That student is from London."}, {"id": "z347", "no": 347, "lesson": "L01", "g": "L01", "jp": "ふーむ…。", "segs": ["", " ...."], "ans": ["Hmm"], "full": "Hmm ...."}, {"id": "z348", "no": 348, "lesson": "L01", "g": "L01", "jp": "これはおいしい！", "segs": ["This is ", "!"], "ans": ["delicious"], "full": "This is delicious!"}, {"id": "z349", "no": 349, "lesson": "L01", "g": "L01", "jp": "あんこは甘いです。", "segs": ["Anko is ", "."], "ans": ["sweet"], "full": "Anko is sweet."}, {"id": "z350", "no": 350, "lesson": "L01", "g": "L01", "jp": "梅干しはすっぱいです。", "segs": ["Umeboshi is ", "."], "ans": ["sour"], "full": "Umeboshi is sour."}, {"id": "z351", "no": 351, "lesson": "L01", "g": "L01", "jp": "せんべいはかたいです。", "segs": ["Senbei is ", "."], "ans": ["hard"], "full": "Senbei is hard."}, {"id": "z352", "no": 352, "lesson": "L01", "g": "L01", "jp": "豆腐はやわらかいです。", "segs": ["Tofu is ", "."], "ans": ["soft"], "full": "Tofu is soft."}, {"id": "z433", "no": 433, "lesson": "L02", "g": "L02", "jp": "私の父はやさしいです。", "segs": ["My father is ", "."], "ans": ["kind"], "full": "My father is kind."}, {"id": "z434", "no": 434, "lesson": "L02", "g": "L02", "jp": "私の祖父は背が高いです。", "segs": ["My ", " is tall."], "ans": ["grandfather"], "full": "My grandfather is tall."}, {"id": "z435", "no": 435, "lesson": "L02", "g": "L02", "jp": "あなたのおばあちゃんはやさしいですか。", "segs": ["Is your ", " kind?"], "ans": ["grandmother"], "full": "Is your grandmother kind?"}, {"id": "z436", "no": 436, "lesson": "L02", "g": "L02", "jp": "彼女のおばさんは理科の先生です。", "segs": ["Her ", " is a science teacher."], "ans": ["aunt"], "full": "Her aunt is a science teacher."}, {"id": "z437", "no": 437, "lesson": "L02", "g": "L02", "jp": "私のお父さんは消防士です。(3文字)", "segs": ["My ", " is a firefighter."], "ans": ["dad"], "full": "My dad is a firefighter."}, {"id": "z438", "no": 438, "lesson": "L02", "g": "L02", "jp": "私のお母さんは医者です。(3文字)", "segs": ["My ", " is a doctor."], "ans": ["mom"], "full": "My mom is a doctor."}, {"id": "z439", "no": 439, "lesson": "L02", "g": "L02", "jp": "あちらはあなたのいとこですか。", "segs": ["Is that your ", "?"], "ans": ["cousin"], "full": "Is that your cousin?"}, {"id": "z440", "no": 440, "lesson": "L02", "g": "L02", "jp": "こちらは私の兄[弟]のタカシです。", "segs": ["This is my ", ", Takashi."], "ans": ["brother"], "full": "This is my brother, Takashi."}, {"id": "z441", "no": 441, "lesson": "L02", "g": "L02", "jp": "トムはおもしろい人です。", "segs": ["Tom is ", "."], "ans": ["funny"], "full": "Tom is funny."}, {"id": "z442", "no": 442, "lesson": "L02", "g": "L02", "jp": "ユキは恥ずかしがり屋です。", "segs": ["Yuki is ", "."], "ans": ["shy"], "full": "Yuki is shy."}, {"id": "z443", "no": 443, "lesson": "L02", "g": "L02", "jp": "アンは親切です。", "segs": ["Ann is ", "."], "ans": ["friendly"], "full": "Ann is friendly."}, {"id": "z444", "no": 444, "lesson": "L02", "g": "L02", "jp": "サムは利口です。", "segs": ["Sam is ", "."], "ans": ["smart"], "full": "Sam is smart."}, {"id": "z547", "no": 547, "lesson": "L03", "g": "L03", "jp": "あなたは部活に入っていますか。", "segs": ["Are you in a ", "?"], "ans": ["club"], "full": "Are you in a club?"}, {"id": "z548", "no": 548, "lesson": "L03", "g": "L03", "jp": "私はバドミントン部に入っています。", "segs": ["I'm in the ", " club."], "ans": ["badminton"], "full": "I'm in the badminton club."}, {"id": "z549", "no": 549, "lesson": "L03", "g": "L03", "jp": "彼女は有名なバレーボール選手です。", "segs": ["She's a famous ", " player."], "ans": ["volleyball"], "full": "She's a famous volleyball player."}, {"id": "z550", "no": 550, "lesson": "L03", "g": "L03", "jp": "彼は毎週土曜日に卓球の練習をします。", "segs": ["He practices ", " ", " on Saturdays."], "ans": ["table", "tennis"], "full": "He practices table tennis on Saturdays."}, {"id": "z551", "no": 551, "lesson": "L03", "g": "L03", "jp": "あなたは陸上部に入っているのですか。", "segs": ["Are you in the ", " ", " ", " club?"], "ans": ["track", "and", "field"], "full": "Are you in the track and field club?"}, {"id": "z552", "no": 552, "lesson": "L03", "g": "L03", "jp": "ユキは音楽が大好きです。", "segs": ["Yuki likes ", " very much."], "ans": ["music"], "full": "Yuki likes music very much."}, {"id": "z553", "no": 553, "lesson": "L03", "g": "L03", "jp": "ケントは美術部に入っています。", "segs": ["Kento is in the ", " club."], "ans": ["art"], "full": "Kento is in the art club."}, {"id": "z554", "no": 554, "lesson": "L03", "g": "L03", "jp": "私は家で社会科の勉強をします。", "segs": ["I study ", " ", " at home."], "ans": ["social", "studies"], "full": "I study social studies at home."}, {"id": "z647", "no": 647, "lesson": "L04", "g": "L04", "jp": "私の父はたいてい7時に帰宅します。", "segs": ["My father usually ", " ", " at seven o'clock."], "ans": ["get", "home"], "full": "My father usually get home at seven o'clock."}, {"id": "z648", "no": 648, "lesson": "L04", "g": "L04", "jp": "私は時々、朝入浴します。", "segs": ["I sometimes ", " ", " ", " in the morning."], "ans": ["take", "a", "bath"], "full": "I sometimes take a bath in the morning."}, {"id": "z649", "no": 649, "lesson": "L04", "g": "L04", "jp": "私のお母さんは7時にシャワーを浴びます。", "segs": ["My mom takes a ", " at seven o'clock."], "ans": ["shower"], "full": "My mom takes a shower at seven o'clock."}, {"id": "z650", "no": 650, "lesson": "L04", "g": "L04", "jp": "私の弟[兄]は8時に寝ます。", "segs": ["My brother ", " ", " ", " at eight."], "ans": ["go", "to", "bed"], "full": "My brother go to bed at eight."}, {"id": "z651", "no": 651, "lesson": "L04", "g": "L04", "jp": "あなたは何かペットを飼っていますか。", "segs": ["Do you have any ", "?"], "ans": ["pets"], "full": "Do you have any pets?"}, {"id": "z652", "no": 652, "lesson": "L04", "g": "L04", "jp": "私は家でハムスターを2匹飼っています。", "segs": ["I have two ", " at home."], "ans": ["hamsters"], "full": "I have two hamsters at home."}, {"id": "z653", "no": 653, "lesson": "L04", "g": "L04", "jp": "ユキは家で鳥を3羽飼っています。", "segs": ["Yuki has three ", " at home."], "ans": ["birds"], "full": "Yuki has three birds at home."}, {"id": "z707", "no": 707, "lesson": "L05", "g": "L05", "jp": "私たちはたいてい夏にバリに行きます。", "segs": ["We usually go to ", " in summer."], "ans": ["Bali"], "full": "We usually go to Bali in summer."}, {"id": "z708", "no": 708, "lesson": "L05", "g": "L05", "jp": "あなたはバリ島を知っていますか。", "segs": ["Do you know Bali ", "?"], "ans": ["island"], "full": "Do you know Bali island?"}, {"id": "z709", "no": 709, "lesson": "L05", "g": "L05", "jp": "バリはインドネシアにある小さな島です。", "segs": ["Bali is a small island in ", "."], "ans": ["Indonesia"], "full": "Bali is a small island in Indonesia."}, {"id": "z710", "no": 710, "lesson": "L05", "g": "L05", "jp": "たくさんの美しい山々が見えます。", "segs": ["We can see many beautiful ", "."], "ans": ["mountains"], "full": "We can see many beautiful mountains."}, {"id": "z711", "no": 711, "lesson": "L05", "g": "L05", "jp": "浜辺に行きましょう。", "segs": ["Let's go to the ", "."], "ans": ["beach"], "full": "Let's go to the beach."}, {"id": "z712", "no": 712, "lesson": "L05", "g": "L05", "jp": "バリには「神々の島」という別名があります。", "segs": ["Bali has another name, \"Island of ", ".\""], "ans": ["God"], "full": "Bali has another name, \"Island of God.\""}, {"id": "z713", "no": 713, "lesson": "L05", "g": "L05", "jp": "ほとんどのバスケットボール選手は背が高いです。", "segs": ["", " basketball players are tall."], "ans": ["most"], "full": "most basketball players are tall."}, {"id": "z714", "no": 714, "lesson": "L05", "g": "L05", "jp": "バリのほとんどの人々がバリ・ヒンドゥー教徒です。", "segs": ["Most ", " in Bali are Bali-Hindus."], "ans": ["people"], "full": "Most people in Bali are Bali-Hindus."}, {"id": "z715", "no": 715, "lesson": "L05", "g": "L05", "jp": "彼らには興味深い習慣があります。", "segs": ["They have interesting ", "."], "ans": ["customs"], "full": "They have interesting customs."}, {"id": "z716", "no": 716, "lesson": "L05", "g": "L05", "jp": "私に触らないでください。", "segs": ["Don't ", " me."], "ans": ["touch"], "full": "Don't touch me."}, {"id": "z717", "no": 717, "lesson": "L05", "g": "L05", "jp": "彼らは他人の頭を触りません。", "segs": ["They don't touch the heads of ", "."], "ans": ["other"], "full": "They don't touch the heads of other."}, {"id": "z718", "no": 718, "lesson": "L05", "g": "L05", "jp": "彼らは左手で食べ物を食べません。", "segs": ["They don't eat food with their ", " hands."], "ans": ["left"], "full": "They don't eat food with their left hands."}, {"id": "z719", "no": 719, "lesson": "L05", "g": "L05", "jp": "あなたの新生活はどうですか。", "segs": ["How's your new ", "?"], "ans": ["life"], "full": "How's your new life?"}, {"id": "z720", "no": 720, "lesson": "L05", "g": "L05", "jp": "ヒンドゥー教徒の生活は私たちの生活とはかなり違います。", "segs": ["The life of a ", " is very different from ours."], "ans": ["Hindu"], "full": "The life of a Hindu is very different from ours."}, {"id": "z721", "no": 721, "lesson": "L05", "g": "L05", "jp": "私のいちばん好きなスポーツはあなたのものとは違います。", "segs": ["My favorite sport ", " ", " ", " yours."], "ans": ["is", "different", "from"], "full": "My favorite sport is different from yours."}, {"id": "z722", "no": 722, "lesson": "L05", "g": "L05", "jp": "私はあなたの写真が見たいです。", "segs": ["I ", " ", " see your photo."], "ans": ["want", "to"], "full": "I want to see your photo."}, {"id": "z723", "no": 723, "lesson": "L05", "g": "L05", "jp": "私のおばは毎週日曜日に私たちを訪ねます。", "segs": ["My aunt ", " us every Sunday."], "ans": ["visits"], "full": "My aunt visits us every Sunday."}, {"id": "z724", "no": 724, "lesson": "L05", "g": "L05", "jp": "私はいつかバリを訪れたいです。", "segs": ["I want to visit Bali ", "."], "ans": ["someday"], "full": "I want to visit Bali someday."}, {"id": "z725", "no": 725, "lesson": "L05", "g": "L05", "jp": "この場所はどこですか。", "segs": ["Where is this ", "?"], "ans": ["place"], "full": "Where is this place?"}, {"id": "z726", "no": 726, "lesson": "L05", "g": "L05", "jp": "私たちは宗教音楽を演奏します。", "segs": ["We play ", " music."], "ans": ["religious"], "full": "We play religious music."}, {"id": "z727", "no": 727, "lesson": "L05", "g": "L05", "jp": "私は日本のさまざまな舞踊を研究しています。", "segs": ["I study many different ", " of Japan."], "ans": ["dances"], "full": "I study many different dances of Japan."}, {"id": "z728", "no": 728, "lesson": "L05", "g": "L05", "jp": "人々はケチャックのような宗教舞踊を鑑賞します。", "segs": ["People watch religious dances, ", " the ketjak dance."], "ans": ["like"], "full": "People watch religious dances, like the ketjak dance."}, {"id": "z729", "no": 729, "lesson": "L05", "g": "L05", "jp": "長い話なんだ。〔話せば長くなるんだ。〕", "segs": ["It's a long ", "."], "ans": ["story"], "full": "It's a long story."}, {"id": "z730", "no": 730, "lesson": "L05", "g": "L05", "jp": "それは源氏と平氏の戦いです。", "segs": ["It's the ", " between Genji and Heishi."], "ans": ["battle"], "full": "It's the battle between Genji and Heishi."}, {"id": "z731", "no": 731, "lesson": "L05", "g": "L05", "jp": "名古屋は東京と大阪の間にあります。", "segs": ["Nagoya is ", " Tokyo ", " Osaka."], "ans": ["between", "and"], "full": "Nagoya is between Tokyo and Osaka."}, {"id": "z732", "no": 732, "lesson": "L05", "g": "L05", "jp": "それは神と魔女の戦いの物語です。", "segs": ["It is the story of a battle between a god and a ", "."], "ans": ["witch"], "full": "It is the story of a battle between a god and a witch."}, {"id": "z733", "no": 733, "lesson": "L05", "g": "L05", "jp": "この帽子をいただけますか。", "segs": ["I'd like this ", "."], "ans": ["cap"], "full": "I'd like this cap."}, {"id": "z734", "no": 734, "lesson": "L05", "g": "L05", "jp": "こちらがおつりです。", "segs": ["Here is your ", "."], "ans": ["change"], "full": "Here is your change."}, {"id": "z735", "no": 735, "lesson": "L05", "g": "L05", "jp": "100セントで1ドルです。", "segs": ["One hundred ", " make one dollar."], "ans": ["cents"], "full": "One hundred cents make one dollar."}, {"id": "z736", "no": 736, "lesson": "L05", "g": "L05", "jp": "このシャツは20ドルです。", "segs": ["This ", " is $20."], "ans": ["shirt"], "full": "This shirt is $20."}, {"id": "z737", "no": 737, "lesson": "L05", "g": "L05", "jp": "あのジーンズは48ドルです。", "segs": ["Those ", " are $48."], "ans": ["jeans"], "full": "Those jeans are $48."}, {"id": "z738", "no": 738, "lesson": "L05", "g": "L05", "jp": "そのピンクのスカートは35ドル50セントです。", "segs": ["The pink ", " is $35.5."], "ans": ["skirt"], "full": "The pink skirt is $35.5."}, {"id": "z739", "no": 739, "lesson": "L05", "g": "L05", "jp": "この靴下は5ドル99セントです。", "segs": ["These ", " are $5.99."], "ans": ["socks"], "full": "These socks are $5.99."}, {"id": "z740", "no": 740, "lesson": "L05", "g": "L05", "jp": "この茶色い靴は55ドル40セントです。", "segs": ["These brown ", " are $55.4."], "ans": ["shoes"], "full": "These brown shoes are $55.4."}, {"id": "z800", "no": 800, "lesson": "L06", "g": "L06", "jp": "あの面接官を知っていますか。", "segs": ["Do you know that ", "?"], "ans": ["interviewer"], "full": "Do you know that interviewer?"}, {"id": "z801", "no": 801, "lesson": "L06", "g": "L06", "jp": "お名前をうかがってもよろしいですか。", "segs": ["", " ", " have your name, please?"], "ans": ["Can", "I"], "full": "Can I have your name, please?"}, {"id": "z802", "no": 802, "lesson": "L06", "g": "L06", "jp": "私は日本から来た留学生です。", "segs": ["I'm an ", " student from Japan."], "ans": ["international"], "full": "I'm an international student from Japan."}, {"id": "z803", "no": 803, "lesson": "L06", "g": "L06", "jp": "セントラルパークへはどうやって行けばいいですか。", "segs": ["How can I get to ", " Park?"], "ans": ["Central"], "full": "How can I get to Central Park?"}, {"id": "z804", "no": 804, "lesson": "L06", "g": "L06", "jp": "現在私はセントラル中学校に通っています。", "segs": ["Now I go to Central ", " ", " ", "."], "ans": ["junior", "high", "school"], "full": "Now I go to Central junior high school."}, {"id": "z805", "no": 805, "lesson": "L06", "g": "L06", "jp": "私は部屋の掃除をすることができます。", "segs": ["I can ", " rooms."], "ans": ["clean"], "full": "I can clean rooms."}, {"id": "z806", "no": 806, "lesson": "L06", "g": "L06", "jp": "私は子守をすることができます。", "segs": ["I can ", "."], "ans": ["babysit"], "full": "I can babysit."}, {"id": "z807", "no": 807, "lesson": "L06", "g": "L06", "jp": "他にはどんなことができますか。", "segs": ["What ", " can you do?"], "ans": ["else"], "full": "What else can you do?"}, {"id": "z808", "no": 808, "lesson": "L06", "g": "L06", "jp": "うーん、ええと。", "segs": ["Well, ", " ", "."], "ans": ["let's", "see"], "full": "Well, let's see."}, {"id": "z809", "no": 809, "lesson": "L06", "g": "L06", "jp": "あなたの消しゴムを拾いなさい。", "segs": ["", " ", " your eraser."], "ans": ["pick", "up"], "full": "pick up your eraser."}, {"id": "z810", "no": 810, "lesson": "L06", "g": "L06", "jp": "私は公園でごみ拾いができます。", "segs": ["I can pick up ", " in the park."], "ans": ["litter"], "full": "I can pick up litter in the park."}, {"id": "z811", "no": 811, "lesson": "L06", "g": "L06", "jp": "私は音楽隊の一員です。", "segs": ["I am a member of a ", " band."], "ans": ["musical"], "full": "I am a member of a musical band."}, {"id": "z812", "no": 812, "lesson": "L06", "g": "L06", "jp": "私は楽器をいくつか演奏することができます。", "segs": ["I can play some musical ", "."], "ans": ["instruments"], "full": "I can play some musical instruments."}, {"id": "z813", "no": 813, "lesson": "L06", "g": "L06", "jp": "あなたたちはサッカー部の部員ですか。", "segs": ["Are you ", " of the soccer club?"], "ans": ["members"], "full": "Are you members of the soccer club?"}, {"id": "z814", "no": 814, "lesson": "L06", "g": "L06", "jp": "私は学生オーケストラ部の部員です。", "segs": ["I'm a member of a student ", " club."], "ans": ["orchestra"], "full": "I'm a member of a student orchestra club."}, {"id": "z815", "no": 815, "lesson": "L06", "g": "L06", "jp": "8月17日にセントラル高齢者介護施設へ行ってください。", "segs": ["Please go to the Central ", " ", " on August 17."], "ans": ["nursing", "home"], "full": "Please go to the Central nursing home on August 17."}, {"id": "z816", "no": 816, "lesson": "L06", "g": "L06", "jp": "所長のホワイトさんと会ってください。", "segs": ["Meet the ", " Mr. White."], "ans": ["director"], "full": "Meet the director Mr. White."}, {"id": "z817", "no": 817, "lesson": "L06", "g": "L06", "jp": "彼と入り口のところで会ってください。", "segs": ["Meet him at the ", "."], "ans": ["entrance"], "full": "Meet him at the entrance."}, {"id": "z818", "no": 818, "lesson": "L06", "g": "L06", "jp": "彼と午前9時に会ってください。", "segs": ["Meet him at 9 ", "."], "ans": ["a.m."], "full": "Meet him at 9 a.m.."}, {"id": "z819", "no": 819, "lesson": "L06", "g": "L06", "jp": "私はその女の子に話しかけたいです。", "segs": ["I want to ", " ", " the girl."], "ans": ["talk", "to"], "full": "I want to talk to the girl."}, {"id": "z820", "no": 820, "lesson": "L06", "g": "L06", "jp": "その年配の方々に話しかけてください。", "segs": ["Talk to the ", " people."], "ans": ["elderly"], "full": "Talk to the elderly people."}, {"id": "z821", "no": 821, "lesson": "L06", "g": "L06", "jp": "その年配の方々と一緒に座ってください。", "segs": ["", " with the elderly people."], "ans": ["sit"], "full": "sit with the elderly people."}, {"id": "z822", "no": 822, "lesson": "L06", "g": "L06", "jp": "そのデパートへはどうやって行けばいいですか。", "segs": ["How do I get to the ", " ", "?"], "ans": ["department", "store"], "full": "How do I get to the department store?"}, {"id": "z823", "no": 823, "lesson": "L06", "g": "L06", "jp": "私は毎週土曜日に市の美術館に行きます。", "segs": ["I go to the ", " museum every Saturday."], "ans": ["city"], "full": "I go to the city museum every Saturday."}, {"id": "z824", "no": 824, "lesson": "L06", "g": "L06", "jp": "私の母は銀行で働いています。", "segs": ["My mother works at a ", "."], "ans": ["bank"], "full": "My mother works at a bank."}, {"id": "z825", "no": 825, "lesson": "L06", "g": "L06", "jp": "その病院はどこにありますか。", "segs": ["Where is the ", "?"], "ans": ["hospital"], "full": "Where is the hospital?"}, {"id": "z862", "no": 862, "lesson": "L7-3", "g": "L07", "jp": "今日の天気は暑いです。", "segs": ["The ", " is hot today."], "ans": ["weather"], "full": "The weather is hot today."}, {"id": "z863", "no": 863, "lesson": "L7-3", "g": "L07", "jp": "うん、その通りだよ。", "segs": ["", ", that's right."], "ans": ["yeah"], "full": "yeah, that's right."}, {"id": "z864", "no": 864, "lesson": "L7-3", "g": "L07", "jp": "私は「ムギチャ」という日本の大麦のお茶を飲んでいます。", "segs": ["I'm drinking \"mugicha,\" Japanese ", " ", "."], "ans": ["barley", "tea"], "full": "I'm drinking \"mugicha,\" Japanese barley tea."}, {"id": "z865", "no": 865, "lesson": "L7-3", "g": "L07", "jp": "彼はテニスのルールをとてもよく知っています。", "segs": ["He knows the ", " of tennis very well."], "ans": ["rule"], "full": "He knows the rule of tennis very well."}, {"id": "z866", "no": 866, "lesson": "L7-3", "g": "L07", "jp": "彼はテニス部に所属しています。", "segs": ["He ", " ", " the tennis club."], "ans": ["belong", "to"], "full": "He belong to the tennis club."}, {"id": "z867", "no": 867, "lesson": "L7-3", "g": "L07", "jp": "何かいいアイデアはありますか。", "segs": ["Do you have any good ", "?"], "ans": ["idea"], "full": "Do you have any good idea?"}, {"id": "z868", "no": 868, "lesson": "L7-3", "g": "L07", "jp": "彼は間違っています。", "segs": ["He is ", "."], "ans": ["wrong"], "full": "He is wrong."}, {"id": "z869", "no": 869, "lesson": "L7-3", "g": "L07", "jp": "〔電話で〕あなたは電話番号を間違えています。", "segs": ["You have the wrong ", "."], "ans": ["number"], "full": "You have the wrong number."}, {"id": "z884", "no": 884, "lesson": "L07", "g": "L07", "jp": "私は自分の寝室にいます。", "segs": ["I'm in my ", "."], "ans": ["bedroom"], "full": "I'm in my bedroom."}, {"id": "z885", "no": 885, "lesson": "L07", "g": "L07", "jp": "お父さんは浴室にいますか。", "segs": ["Is Dad in the ", " ?"], "ans": ["bathroom"], "full": "Is Dad in the bathroom ?"}, {"id": "z886", "no": 886, "lesson": "L07", "g": "L07", "jp": "私たちはダイニングで夕食をとります。", "segs": ["We have dinner in the ", "", "."], "ans": ["dining", "room"], "full": "We have dinner in the diningroom."}, {"id": "z887", "no": 887, "lesson": "L07", "g": "L07", "jp": "髪をブラシでとかしなさい。", "segs": ["", " your hair."], "ans": ["brush"], "full": "brush your hair."}, {"id": "z888", "no": 888, "lesson": "L07", "g": "L07", "jp": "私は歯を磨いています。", "segs": ["I'm brushing my ", "."], "ans": ["teeth"], "full": "I'm brushing my teeth."}, {"id": "z889", "no": 889, "lesson": "L07", "g": "L07", "jp": "私には金歯が一本あります。", "segs": ["I have a gold ", "."], "ans": ["tooth"], "full": "I have a gold tooth."}, {"id": "z890", "no": 890, "lesson": "L07", "g": "L07", "jp": "庭に水やりをして。", "segs": ["", " the garden."], "ans": ["Water"], "full": "Water the garden."}, {"id": "z891", "no": 891, "lesson": "L07", "g": "L07", "jp": "私は植物に水をやっています。", "segs": ["I'm watering the ", "."], "ans": ["plant"], "full": "I'm watering the plant."}, {"id": "z892", "no": 892, "lesson": "L08", "g": "L08", "jp": "ジャネットと学校の前で会いなさい。", "segs": ["Meet Janet ", "", "", " the school."], "ans": ["in", "front", "of"], "full": "Meet Janet infrontof the school."}, {"id": "z893", "no": 893, "lesson": "L08", "g": "L08", "jp": "あなたはクラスの(みんなの)前で話せますか。", "segs": ["Can you speak in front of the ", "?"], "ans": ["class"], "full": "Can you speak in front of the class?"}, {"id": "z894", "no": 894, "lesson": "L08", "g": "L08", "jp": "ユミは図書館に10時に着きました。", "segs": ["Yumi ", " at the library at ten."], "ans": ["arrived"], "full": "Yumi arrived at the library at ten."}, {"id": "z895", "no": 895, "lesson": "L08", "g": "L08", "jp": "今日は学校に早く着きました。", "segs": ["Today I arrived at school ", "."], "ans": ["early"], "full": "Today I arrived at school early."}, {"id": "z896", "no": 896, "lesson": "L08", "g": "L08", "jp": "彼はジョーンズ先生のことを話しました。", "segs": ["He talked about ", " Jones."], "ans": ["Mrs."], "full": "He talked about Mrs. Jones."}, {"id": "z897", "no": 897, "lesson": "L08", "g": "L08", "jp": "彼女は南小学校の先生です。", "segs": ["She is a teacher at ", " Elementary School."], "ans": ["South"], "full": "She is a teacher at South Elementary School."}, {"id": "z898", "no": 898, "lesson": "L08", "g": "L08", "jp": "あなたはメキシコの食文化について話せますか。", "segs": ["Can you talk about Mexican food ", "?"], "ans": ["culture"], "full": "Can you talk about Mexican food culture?"}, {"id": "z899", "no": 899, "lesson": "L08", "g": "L08", "jp": "彼女の生徒たちはさまざまな国の文化について学んでいます。", "segs": ["Her students are learning about cultures from different ", "."], "ans": ["countries"], "full": "Her students are learning about cultures from different countries."}, {"id": "z900", "no": 900, "lesson": "L08", "g": "L08", "jp": "ジョーンズ先生は私に「日本文化について話せますか」とたずねました。", "segs": ["Mr. Jones ", " me, \"Can you talk about Japanese culture?\""], "ans": ["asked"], "full": "Mr. Jones asked me, \"Can you talk about Japanese culture?\""}, {"id": "z901", "no": 901, "lesson": "L08", "g": "L08", "jp": "私は「はい！」と答えました。", "segs": ["I ", ", \"Yes!\""], "ans": ["answered"], "full": "I answered, \"Yes!\""}, {"id": "z902", "no": 902, "lesson": "L08", "g": "L08", "jp": "私は昨晩、自分の部屋を掃除しました。", "segs": ["I cleaned my room ", " night."], "ans": ["last"], "full": "I cleaned my room last night."}, {"id": "z903", "no": 903, "lesson": "L08", "g": "L08", "jp": "私の友人は2日前に私に電話をかけてきました。", "segs": ["My friend called me two days ", "."], "ans": ["ago"], "full": "My friend called me two days ago."}, {"id": "z904", "no": 904, "lesson": "L08", "g": "L08", "jp": "私たちは今日数学の試験があります。", "segs": ["We have a math ", " today."], "ans": ["exam"], "full": "We have a math exam today."}, {"id": "z905", "no": 905, "lesson": "L08", "g": "L08", "jp": "リサと私は昨日、英語の試験に向けて勉強しました。", "segs": ["Lisa and I studied for our English exam ", "."], "ans": ["yesterday"], "full": "Lisa and I studied for our English exam yesterday."}, {"id": "z906", "no": 906, "lesson": "L08", "g": "L08", "jp": "私は先週タブレットを落としました。", "segs": ["I ", " my tablet last week."], "ans": ["dropped"], "full": "I dropped my tablet last week."}, {"id": "z907", "no": 907, "lesson": "L08", "g": "L08", "jp": "彼女は家に帰る途中で家のかぎを落としました。", "segs": ["She dropped her house key ", "", "", " home."], "ans": ["on", "her", "way"], "full": "She dropped her house key onherway home."}, {"id": "z908", "no": 908, "lesson": "L08", "g": "L08", "jp": "この少年が私のかばんを運んでくれました。", "segs": ["This boy ", " my bags."], "ans": ["carried"], "full": "This boy carried my bags."}, {"id": "z909", "no": 909, "lesson": "L08", "g": "L08", "jp": "彼の車は帰宅途中に止まってしまいました。", "segs": ["His car ", " on his way home."], "ans": ["stopped"], "full": "His car stopped on his way home."}, {"id": "z910", "no": 910, "lesson": "L08", "g": "L08", "jp": "先生方は広島への修学旅行の計画を立てました。", "segs": ["The teachers ", " the school trip to Hiroshima."], "ans": ["planned"], "full": "The teachers planned the school trip to Hiroshima."}, {"id": "z911", "no": 911, "lesson": "L08", "g": "L08", "jp": "私たちはおとといテニスをしました。", "segs": ["We played tennis ", "", "", "", "."], "ans": ["the", "day", "before", "yesterday"], "full": "We played tennis thedaybeforeyesterday."}, {"id": "z912", "no": 912, "lesson": "L08", "g": "L08", "jp": "私の父は1ヵ月前に中国を訪れました。", "segs": ["My father visited China a ", " ago."], "ans": ["month"], "full": "My father visited China a month ago."}, {"id": "z913", "no": 913, "lesson": "L08", "g": "L08", "jp": "あなたは昨日南小学校に行ったのですか。", "segs": ["", " you go to South Elementary School yesterday?"], "ans": ["Did"], "full": "Did you go to South Elementary School yesterday?"}, {"id": "z914", "no": 914, "lesson": "L08", "g": "L08", "jp": "私は日本のアニメについて話しました。", "segs": ["I talked about Japanese ", "."], "ans": ["anime"], "full": "I talked about Japanese anime."}, {"id": "z915", "no": 915, "lesson": "L08", "g": "L08", "jp": "おお、それはいいね！", "segs": ["Oh, ", "", "!"], "ans": ["sounds", "nice"], "full": "Oh, soundsnice!"}, {"id": "z916", "no": 916, "lesson": "L08", "g": "L08", "jp": "彼女のために机といすを移動させました。", "segs": ["I ", " the tables and chairs for her."], "ans": ["moved"], "full": "I moved the tables and chairs for her."}, {"id": "z917", "no": 917, "lesson": "L08", "g": "L08", "jp": "あなたは家に自分のパソコンを持っていますか。", "segs": ["Do you have your own ", " at home?"], "ans": ["PC"], "full": "Do you have your own PC at home?"}, {"id": "z918", "no": 918, "lesson": "L08", "g": "L08", "jp": "私は彼女のパソコンの設定を手伝ってあげました。", "segs": ["I helped her with the PC ", "."], "ans": ["settings"], "full": "I helped her with the PC settings."}, {"id": "z919", "no": 919, "lesson": "L08", "g": "L08", "jp": "マイクは先週テニスをしませんでした。", "segs": ["Mike ", " play tennis last week."], "ans": ["didn't"], "full": "Mike didn't play tennis last week."}, {"id": "z920", "no": 920, "lesson": "L08", "g": "L08", "jp": "私は昨晩スマートフォンを使いませんでした。", "segs": ["I didn't use my ", " last night."], "ans": ["smartphone"], "full": "I didn't use my smartphone last night."}, {"id": "z921", "no": 921, "lesson": "L08", "g": "L08", "jp": "ジェーンはあなたに折り返し電話をしましたか。", "segs": ["Did Jane ", " you ", "?"], "ans": ["call", "back"], "full": "Did Jane call you back?"}, {"id": "z922", "no": 922, "lesson": "L08", "g": "L08", "jp": "ジェーンは先週末どこへ旅行に行きましたか。", "segs": ["Where did Jane ", " last weekend?"], "ans": ["travel"], "full": "Where did Jane travel last weekend?"}, {"id": "z923", "no": 923, "lesson": "L08", "g": "L08", "jp": "けれども、生徒たちは一言もしゃべりませんでした。", "segs": ["", ", the students didn't say a word."], "ans": ["However"], "full": "However, the students didn't say a word."}, {"id": "z924", "no": 924, "lesson": "L08", "g": "L08", "jp": "なんて言ったの。", "segs": ["What did you ", "?"], "ans": ["say"], "full": "What did you say?"}, {"id": "z925", "no": 925, "lesson": "L08", "g": "L08", "jp": "私はあれらの鳥の写真をたくさん撮りました。", "segs": ["I ", " many pictures of those birds."], "ans": ["took"], "full": "I took many pictures of those birds."}, {"id": "z926", "no": 926, "lesson": "L08", "g": "L08", "jp": "私は日本のお菓子をいくつか取り出しました。", "segs": ["I ", "", " some Japanese sweets."], "ans": ["took", "out"], "full": "I tookout some Japanese sweets."}, {"id": "z927", "no": 927, "lesson": "L08", "g": "L08", "jp": "私たちは一緒にお菓子を食べました。", "segs": ["We ", " the sweets together."], "ans": ["ate"], "full": "We ate the sweets together."}, {"id": "z928", "no": 928, "lesson": "L08", "g": "L08", "jp": "最後に、彼女は「ありがとう」と言いました。", "segs": ["", ", she said, \"Thank you.\""], "ans": ["finally"], "full": "finally, she said, \"Thank you.\""}, {"id": "z929", "no": 929, "lesson": "L08", "g": "L08", "jp": "何人かの生徒は日本のアニメについて知っていました。", "segs": ["Some students ", " about Japanese anime."], "ans": ["knew"], "full": "Some students knew about Japanese anime."}, {"id": "z930", "no": 930, "lesson": "L08", "g": "L08", "jp": "私は昨日、動物園に行きました。", "segs": ["I ", " to the zoo yesterday."], "ans": ["went"], "full": "I went to the zoo yesterday."}, {"id": "z931", "no": 931, "lesson": "L08", "g": "L08", "jp": "兄[弟]は今朝8時に家を出ました。", "segs": ["My brother ", " home at eight this morning."], "ans": ["left"], "full": "My brother left home at eight this morning."}, {"id": "z932", "no": 932, "lesson": "L08", "g": "L08", "jp": "あなたはいつ家を出ましたか。", "segs": ["When did you ", " home?"], "ans": ["leave"], "full": "When did you leave home?"}, {"id": "z933", "no": 933, "lesson": "L08", "g": "L08", "jp": "私の家族はよくこのホテルを利用します。", "segs": ["My family often uses this ", "."], "ans": ["hotel"], "full": "My family often uses this hotel."}, {"id": "z934", "no": 934, "lesson": "L08", "g": "L08", "jp": "私たちは5時にホテルを出て空港に向かいました。", "segs": ["We left the hotel for the ", " at five."], "ans": ["airport"], "full": "We left the hotel for the airport at five."}, {"id": "z935", "no": 935, "lesson": "L08", "g": "L08", "jp": "私は公園であなたの犬を見ました。", "segs": ["I ", " your dog in the park."], "ans": ["saw"], "full": "I saw your dog in the park."}, {"id": "z936", "no": 936, "lesson": "L08", "g": "L08", "jp": "あの俳優を知っていますか。", "segs": ["Do you know that ", "?"], "ans": ["actor"], "full": "Do you know that actor?"}, {"id": "z937", "no": 937, "lesson": "L08", "g": "L08", "jp": "私たちは飛行機内で有名な俳優を見かけました。", "segs": ["We saw a famous actor on the ", "."], "ans": ["plane"], "full": "We saw a famous actor on the plane."}, {"id": "z938", "no": 938, "lesson": "L08", "g": "L08", "jp": "英語の授業は9時に始まります。", "segs": ["The English class ", " at 9:00."], "ans": ["begin"], "full": "The English class begin at 9:00."}, {"id": "z939", "no": 939, "lesson": "L08", "g": "L08", "jp": "あなたは彼女の誕生日を忘れたのですか。", "segs": ["Did you ", " her birthday?"], "ans": ["forget"], "full": "Did you forget her birthday?"}, {"id": "z940", "no": 940, "lesson": "L08", "g": "L08", "jp": "私の声が聞こえますか。", "segs": ["Can you ", " me?"], "ans": ["hear"], "full": "Can you hear me?"}, {"id": "z941", "no": 941, "lesson": "L08", "g": "L08", "jp": "そのお金をなくさないでね。", "segs": ["Don't ", " the money."], "ans": ["lose"], "full": "Don't lose the money."}, {"id": "z942", "no": 942, "lesson": "L08", "g": "L08", "jp": "その店はさまざまな楽器を売っています。", "segs": ["The store ", " many different musical instruments."], "ans": ["sells"], "full": "The store sells many different musical instruments."}, {"id": "z943", "no": 943, "lesson": "L08", "g": "L08", "jp": "彼に何を言ったのですか。", "segs": ["What did you ", " him?"], "ans": ["tell"], "full": "What did you tell him?"}, {"id": "z944", "no": 944, "lesson": "L08", "g": "L08", "jp": "あなたは漫画を買いましたか。", "segs": ["Did you buy a ", " book?"], "ans": ["comic"], "full": "Did you buy a comic book?"}, {"id": "z945", "no": 945, "lesson": "L08", "g": "L08", "jp": "昨日はコーヒーをまったく飲みませんでした。", "segs": ["I didn't drink any ", " yesterday."], "ans": ["coffee"], "full": "I didn't drink any coffee yesterday."}, {"id": "z946", "no": 946, "lesson": "L08", "g": "L08", "jp": "紅茶をたくさん飲みました。", "segs": ["I ", " a lot of tea."], "ans": ["drank"], "full": "I drank a lot of tea."}, {"id": "z978", "no": 978, "lesson": "L08", "g": "L08", "jp": "ロバートと私はおとといボウリングに行きました。", "segs": ["Robert and I ", " the day before yesterday."], "ans": ["go bowling"], "full": "Robert and I go bowling the day before yesterday."}, {"id": "z979", "no": 979, "lesson": "L08", "g": "L08", "jp": "私たちはオーストラリアでよくサイクリングに行きました。", "segs": ["We often ", " in Australia."], "ans": ["go cycling"], "full": "We often go cycling in Australia."}, {"id": "z980", "no": 980, "lesson": "L08", "g": "L08", "jp": "彼らは一緒に遊園地に行きました。", "segs": ["They went to the ", " ", " together."], "ans": ["amusement", "park"], "full": "They went to the amusement park together."}, {"id": "z981", "no": 981, "lesson": "L09", "g": "L09", "jp": "私は幸せでした。", "segs": ["I was ", "."], "ans": ["happy"], "full": "I was happy."}, {"id": "z982", "no": 982, "lesson": "L09", "g": "L09", "jp": "あなたに怒っていたのは誰ですか。", "segs": ["Who was ", " at you?"], "ans": ["angry"], "full": "Who was angry at you?"}, {"id": "z983", "no": 983, "lesson": "L09", "g": "L09", "jp": "マイクはそのときのどが渇いていましたか。", "segs": ["Was Mike ", " at that time?"], "ans": ["thirsty"], "full": "Was Mike thirsty at that time?"}, {"id": "z984", "no": 984, "lesson": "L09", "g": "L09", "jp": "私は昨晩疲れていました。", "segs": ["I was ", " last night."], "ans": ["tired"], "full": "I was tired last night."}, {"id": "z985", "no": 985, "lesson": "L09", "g": "L09", "jp": "私たちは怖かったです。", "segs": ["We were ", "."], "ans": ["scared"], "full": "We were scared."}, {"id": "z986", "no": 986, "lesson": "L09", "g": "L09", "jp": "あなたは大丈夫でしたか。", "segs": ["", " you OK?"], "ans": ["Were"], "full": "Were you OK?"}, {"id": "z987", "no": 987, "lesson": "L09", "g": "L09", "jp": "あなたは昨日学校を欠席していましたね。", "segs": ["You ", " ", " ", " school yesterday."], "ans": ["were", "absent", "from"], "full": "You were absent from school yesterday."}, {"id": "z988", "no": 988, "lesson": "L09", "g": "L09", "jp": "昨日私は大丈夫ではありませんでした。", "segs": ["I ", " OK yesterday."], "ans": ["wasn't"], "full": "I wasn't OK yesterday."}, {"id": "z989", "no": 989, "lesson": "L09", "g": "L09", "jp": "私は病気で寝ていました。", "segs": ["I ", " sick in bed."], "ans": ["was"], "full": "I was sick in bed."}, {"id": "z990", "no": 990, "lesson": "L09", "g": "L09", "jp": "あら、それはお気の毒に。", "segs": ["Oh, ", " ", " ", "."], "ans": ["that's", "too", "bad"], "full": "Oh, that's too bad."}, {"id": "z991", "no": 991, "lesson": "L09", "g": "L09", "jp": "私は朝に熱がありました。", "segs": ["I had a ", " in the morning."], "ans": ["fever"], "full": "I had a fever in the morning."}, {"id": "z992", "no": 992, "lesson": "L09", "g": "L09", "jp": "お母さんが私のためにチキンスープを作ってくれました。", "segs": ["Mom cooked ", " soup for me."], "ans": ["chicken"], "full": "Mom cooked chicken soup for me."}, {"id": "z993", "no": 993, "lesson": "L09", "g": "L09", "jp": "私の犬たちは居間にはいませんでした。", "segs": ["My dogs ", " in the living room."], "ans": ["weren't"], "full": "My dogs weren't in the living room."}, {"id": "z994", "no": 994, "lesson": "L09", "g": "L09", "jp": "ボブはそのとき体育館にいました。", "segs": ["Bob was in the ", " then."], "ans": ["gym"], "full": "Bob was in the gym then."}, {"id": "z995", "no": 995, "lesson": "L09", "g": "L09", "jp": "午後4時にボブはどこにいましたか。", "segs": ["Where was Bob at 4 ", "?"], "ans": ["p.m."], "full": "Where was Bob at 4 p.m.?"}, {"id": "z996", "no": 996, "lesson": "L09", "g": "L09", "jp": "そのときあなたはどこにいましたか。", "segs": ["Where were you ", " ", " ", "?"], "ans": ["at", "that", "time"], "full": "Where were you at that time?"}, {"id": "z997", "no": 997, "lesson": "L09", "g": "L09", "jp": "私は音楽室にいました。", "segs": ["I was in the ", " ", "."], "ans": ["music", "room"], "full": "I was in the music room."}, {"id": "z998", "no": 998, "lesson": "L09", "g": "L09", "jp": "昨日学校で停電がありました。", "segs": ["We had a ", " at school yesterday."], "ans": ["blackout"], "full": "We had a blackout at school yesterday."}, {"id": "z999", "no": 999, "lesson": "L09", "g": "L09", "jp": "私たちは悲鳴を聞きました。", "segs": ["We heard a ", "."], "ans": ["scream"], "full": "We heard a scream."}, {"id": "z1000", "no": 1000, "lesson": "L09", "g": "L09", "jp": "そのとき私はお父さんとキャッチボールをしていました。", "segs": ["I was ", " with my dad then."], "ans": ["playing catch"], "full": "I was playing catch with my dad then."}, {"id": "z1001", "no": 1001, "lesson": "L09", "g": "L09", "jp": "あなたのお姉さんたちはそのときドラマを見ていたのですか。", "segs": ["Were your sisters watching the ", " then?"], "ans": ["drama"], "full": "Were your sisters watching the drama then?"}, {"id": "z1002", "no": 1002, "lesson": "L09", "g": "L09", "jp": "放課後このサッカーのレッスンに参加しようよ。", "segs": ["Let's join this soccer ", " after school."], "ans": ["lesson"], "full": "Let's join this soccer lesson after school."}, {"id": "z1003", "no": 1003, "lesson": "L09", "g": "L09", "jp": "晴れています。", "segs": ["It's ", "."], "ans": ["sunny"], "full": "It's sunny."}, {"id": "z1004", "no": 1004, "lesson": "L09", "g": "L09", "jp": "彼の犬はかなりかしこいです。", "segs": ["His dog is ", " smart."], "ans": ["quite"], "full": "His dog is quite smart."}, {"id": "z1005", "no": 1005, "lesson": "L09", "g": "L09", "jp": "今日はかなり涼しいです。", "segs": ["It's quite ", " today."], "ans": ["cool"], "full": "It's quite cool today."}, {"id": "z1006", "no": 1006, "lesson": "L09", "g": "L09", "jp": "その駅はここからとても遠いです。", "segs": ["The station is very ", " from here."], "ans": ["far"], "full": "The station is very far from here."}, {"id": "z1007", "no": 1007, "lesson": "L09", "g": "L09", "jp": "ここからそのダンススタジオまでどのくらいの距離ですか。", "segs": ["How far is it from here to the dance ", "?"], "ans": ["studio"], "full": "How far is it from here to the dance studio?"}, {"id": "z1008", "no": 1008, "lesson": "L09", "g": "L09", "jp": "バスは15分間隔で運行しています。", "segs": ["The buses run every fifteen ", "."], "ans": ["minutes"], "full": "The buses run every fifteen minutes."}, {"id": "z1009", "no": 1009, "lesson": "L09", "g": "L09", "jp": "今日は何月何日ですか。", "segs": ["What is the ", " today?"], "ans": ["date"], "full": "What is the date today?"}, {"id": "z1010", "no": 1010, "lesson": "L09", "g": "L09", "jp": "大阪はくもっています。", "segs": ["It's ", " in Osaka."], "ans": ["cloudy"], "full": "It's cloudy in Osaka."}, {"id": "z1011", "no": 1011, "lesson": "L09", "g": "L09", "jp": "今朝早くに雨が降りました。", "segs": ["It ", " early this morning."], "ans": ["rained"], "full": "It rained early this morning."}, {"id": "z1012", "no": 1012, "lesson": "L09", "g": "L09", "jp": "今、外は寒くて暗いです。", "segs": ["It is cold and ", " outside now."], "ans": ["dark"], "full": "It is cold and dark outside now."}, {"id": "z1013", "no": 1013, "lesson": "L09", "g": "L09", "jp": "今朝あなたの街では雨が降っていましたか。", "segs": ["Was it ", " in your city this morning?"], "ans": ["rainy"], "full": "Was it rainy in your city this morning?"}, {"id": "z1014", "no": 1014, "lesson": "L09", "g": "L09", "jp": "昨晩京都では雪が降りました。", "segs": ["It was ", " in Kyoto last night."], "ans": ["snowy"], "full": "It was snowy in Kyoto last night."}, {"id": "z1015", "no": 1015, "lesson": "L09", "g": "L09", "jp": "新潟ではたくさん雪が降ります。", "segs": ["It ", " a lot in Niigata."], "ans": ["snows"], "full": "It snows a lot in Niigata."}, {"id": "z1016", "no": 1016, "lesson": "L09", "g": "L09", "jp": "釧路ではよく風が吹いています。", "segs": ["It is often ", " in Kushiro."], "ans": ["windy"], "full": "It is often windy in Kushiro."}, {"id": "z1036", "no": 1036, "lesson": "L09", "g": "L09", "jp": "ハワイ旅行はどうでしたか。", "segs": ["How was your trip to ", "?"], "ans": ["Hawaii"], "full": "How was your trip to Hawaii?"}, {"id": "z1037", "no": 1037, "lesson": "L09", "g": "L09", "jp": "沖縄は暖かかったです。", "segs": ["It was ", " in Okinawa."], "ans": ["warm"], "full": "It was warm in Okinawa."}];
+var DONE_KEY = "ryu-zentango-done-v1", FAIL_KEY = "ryu-zentango-fails-v1",
+    ROUND_KEY = "ryu-zentango-round-v1", MODE_KEY = "ryu-zentango-mode-v1",
+    ORDER_KEY = "ryu-zentango-order-v1", LESSON_KEY = "ryu-zentango-lesson-v1";
+function loadJSON(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : {}; } catch(e){ return {}; } }
+function saveJSON(k, o){ try { localStorage.setItem(k, JSON.stringify(o)); } catch(e){} }
+var doneMap = loadJSON(DONE_KEY), failMap = loadJSON(FAIL_KEY), roundDone = loadJSON(ROUND_KEY);
+var mode = "type", orderMode = "fail", lesson = "all";
+try {
+  if (localStorage.getItem(MODE_KEY) === "oral") mode = "oral";
+  var o = localStorage.getItem(ORDER_KEY); if (o) orderMode = o;
+  var l = localStorage.getItem(LESSON_KEY); if (l) lesson = l;
+} catch(e){}
+var queue = [], pos = 0, answered = false, revealed = false;
+var statReal = 0, statTypeOk = 0, statOralOk = 0;
+function $(id){ return document.getElementById(id); }
+function showScreen(name){
+  ["home","quiz","done"].forEach(function(s){
+    $("screen-" + s).style.display = (s === name) ? "block" : "none";
+  });
+  window.scrollTo(0, 0);
+}
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function failsOf(it){ return failMap[it.id] || 0; }
+function orderItems(list){
+  if (orderMode === "shuffle") return shuffle(list);
+  if (orderMode === "print") return list.slice();
+  return list.slice().sort(function(a, b){ return (failsOf(b) - failsOf(a)) || (a.no - b.no); });
+}
+function poolByLesson(){
+  return ITEMS.filter(function(it){ return lesson === "all" || it.g === lesson; });
+}
+function speak(text){
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function renderHome(){
+  var dc = ITEMS.filter(function(it){ return doneMap[it.id]; }).length;
+  $("done-count").textContent = dc;
+  $("done-bar").style.width = (ITEMS.length ? (dc / ITEMS.length * 100) : 0) + "%";
+  var pool = poolByLesson();
+  var remain = pool.filter(function(it){ return !roundDone[it.id]; }).length;
+  var allBtn = $("start-all");
+  allBtn.textContent = "全問スタート（" + pool.length + "問）" + (remain > 0 && remain < pool.length ? "（一周の途中：残り" + remain + "問）" : "");
+  var weak = pool.filter(function(it){ return !doneMap[it.id]; }).length;
+  $("start-weak").textContent = "苦手だけ（まだ「できた」でない問題 " + weak + "問）";
+  $("start-weak").disabled = weak === 0;
+  document.querySelectorAll("#lesson-chips .chip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-lesson") === lesson);
+  });
+  document.querySelectorAll("#order-chips .chip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-order") === orderMode);
+  });
+  $("mode-type").classList.toggle("on", mode === "type");
+  $("mode-oral").classList.toggle("on", mode === "oral");
+}
+function startQuiz(list, label){
+  if (!list.length) return;
+  queue = list.map(function(it){ return { it: it, confirm: false }; });
+  pos = 0; statReal = 0; statTypeOk = 0; statOralOk = 0;
+  $("quiz-label").textContent = label;
+  showScreen("quiz");
+  renderQuestion();
+}
+function startAll(){
+  var pool = poolByLesson();
+  var remain = pool.filter(function(it){ return !roundDone[it.id]; });
+  if (!remain.length){
+    pool.forEach(function(it){ delete roundDone[it.id]; });
+    saveJSON(ROUND_KEY, roundDone);
+    remain = pool;
+  }
+  startQuiz(orderItems(remain), lesson === "all" ? "全問" : lesson);
+}
+function startWeak(){
+  var pool = poolByLesson().filter(function(it){ return !doneMap[it.id]; });
+  startQuiz(orderItems(pool), "苦手だけ");
+}
+function cur(){ return queue[pos]; }
+function fullSentence(it){ return it.full; }
+function renderQuestion(){
+  answered = false; revealed = false;
+  var q = cur(), it = q.it;
+  $("q-count").textContent = (pos + 1) + " / " + queue.length + " 問";
+  $("q-label").textContent = (q.confirm ? "確認（記録には入りません）・" : "") + it.lesson + " No." + it.no;
+  $("fail-badge").textContent = (!q.confirm && failsOf(it) > 0) ? "この問題は今まで " + failsOf(it) + " 回できなかった" : "";
+  $("q-jp").textContent = it.jp;
+  var box = $("sentence");
+  box.innerHTML = "";
+  it.segs.forEach(function(seg, i){
+    box.appendChild(document.createTextNode(seg));
+    if (i < it.ans.length){
+      if (mode === "type"){
+        var inp = document.createElement("input");
+        inp.type = "text"; inp.className = "blank-inp";
+        inp.setAttribute("autocomplete", "off"); inp.setAttribute("autocapitalize", "off");
+        var w = Math.max(5, it.ans[i].length + 2);
+        inp.style.width = w + "ch";
+        inp.addEventListener("keydown", function(ev){
+          if (ev.key === "Enter"){ ev.preventDefault(); if (!answered) checkAnswer(); else nextQuestion(); }
+        });
+        box.appendChild(inp);
+      } else {
+        var sp = document.createElement("span");
+        sp.className = "blank-slot"; sp.textContent = "＿＿";
+        box.appendChild(sp);
+      }
+    }
+  });
+  var r = $("result"); r.className = "result"; r.style.display = "none"; r.innerHTML = "";
+  $("type-controls").style.display = mode === "type" ? "block" : "none";
+  $("oral-controls").style.display = mode === "oral" ? "block" : "none";
+  $("btn-reveal").style.display = "block";
+  $("judge-row").style.display = "none";
+  $("btn-next").style.display = "none";
+  $("btn-skip").style.display = "block";
+  if (mode === "type"){
+    var first = box.querySelector("input");
+    if (first) setTimeout(function(){ first.focus(); }, 60);
+  }
+}
+function normalize(s){ return (s || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim(); }
+function markRound(it){ roundDone[it.id] = true; saveJSON(ROUND_KEY, roundDone); }
+function insertConfirm(){
+  var q = cur();
+  queue.splice(pos + 1, 0, { it: q.it, confirm: true });
+}
+function showResult(ok, it){
+  var r = $("result");
+  r.className = "result " + (ok ? "ok" : "ng");
+  r.style.display = "block";
+  r.innerHTML = "";
+  var head = document.createElement("div");
+  head.textContent = ok ? "⭕ 正解です" : "❌ まちがいがあります";
+  r.appendChild(head);
+  var f = document.createElement("div");
+  f.className = "full"; f.textContent = fullSentence(it);
+  r.appendChild(f);
+  var sb = document.createElement("button");
+  sb.className = "speak-btn"; sb.textContent = "🔊 文を聞く";
+  sb.addEventListener("click", function(){ speak(fullSentence(it)); });
+  r.appendChild(sb);
+  speak(fullSentence(it));
+  $("btn-next").style.display = "block";
+  $("btn-skip").style.display = "none";
+}
+function checkAnswer(){
+  if (answered) return;
+  var q = cur(), it = q.it;
+  var inputs = document.querySelectorAll("#sentence input");
+  var allOk = true;
+  inputs.forEach(function(inp, i){
+    var ok = normalize(inp.value) === normalize(it.ans[i]);
+    inp.classList.add(ok ? "ok" : "ng");
+    inp.disabled = true;
+    if (!ok) allOk = false;
+  });
+  answered = true;
+  if (!q.confirm){
+    statReal++;
+    if (allOk){
+      statTypeOk++;
+      doneMap[it.id] = true;
+    } else {
+      delete doneMap[it.id];
+      failMap[it.id] = failsOf(it) + 1;
+      insertConfirm();
+    }
+    saveJSON(DONE_KEY, doneMap); saveJSON(FAIL_KEY, failMap);
+    markRound(it);
+  }
+  showResult(allOk, it);
+}
+function dontKnow(){
+  if (answered) return;
+  var q = cur(), it = q.it;
+  var inputs = document.querySelectorAll("#sentence input");
+  inputs.forEach(function(inp, i){ inp.value = it.ans[i]; inp.classList.add("ng"); inp.disabled = true; });
+  answered = true;
+  if (!q.confirm){
+    statReal++;
+    delete doneMap[it.id];
+    failMap[it.id] = failsOf(it) + 1;
+    saveJSON(DONE_KEY, doneMap); saveJSON(FAIL_KEY, failMap);
+    markRound(it);
+    insertConfirm();
+  }
+  showResult(false, it);
+}
+function revealOral(){
+  if (revealed) return;
+  revealed = true;
+  var it = cur().it;
+  var slots = document.querySelectorAll("#sentence .blank-slot");
+  slots.forEach(function(sp, i){ sp.textContent = it.ans[i]; });
+  speak(fullSentence(it));
+  $("btn-reveal").style.display = "none";
+  $("judge-row").style.display = "flex";
+  $("btn-skip").style.display = "none";
+}
+function judgeOral(ok){
+  var q = cur(), it = q.it;
+  if (!q.confirm){
+    statReal++;
+    if (ok){ statOralOk++; }
+    else {
+      failMap[it.id] = failsOf(it) + 1;
+      saveJSON(FAIL_KEY, failMap);
+      insertConfirm();
+    }
+    markRound(it);
+  }
+  if (q.confirm && !ok){ /* 確認でもう一度間違えたら、さらにもう一度確認する */
+    insertConfirm();
+  }
+  nextQuestion();
+}
+function skipQuestion(){
+  nextQuestion();
+}
+function nextQuestion(){
+  pos++;
+  if (pos >= queue.length){ finishRound(); return; }
+  renderQuestion();
+}
+function finishRound(){
+  var msg = "おつかれさま！ " + statReal + " 問やりました。";
+  if (mode === "type") msg += "タイピングで正解は " + statTypeOk + " 問。";
+  else msg += "口頭で「できた」は " + statOralOk + " 問（「できた」の記録はタイピングで正解したときだけ付きます）。";
+  $("done-msg").textContent = msg;
+  showScreen("done");
+  renderHome();
+}
+document.addEventListener("DOMContentLoaded", function(){
+  var chips = $("lesson-chips");
+  var all = document.createElement("button");
+  all.className = "chip"; all.textContent = "全部"; all.setAttribute("data-lesson", "all");
+  all.addEventListener("click", function(){ lesson = "all"; try { localStorage.setItem(LESSON_KEY, lesson); } catch(e){} renderHome(); });
+  chips.appendChild(all);
+  ["L01", "L02", "L03", "L04", "L05", "L06", "L07", "L08", "L09"].forEach(function(L){
+    var c = document.createElement("button");
+    c.className = "chip"; c.textContent = L; c.setAttribute("data-lesson", L);
+    c.addEventListener("click", function(){ lesson = L; try { localStorage.setItem(LESSON_KEY, lesson); } catch(e){} renderHome(); });
+    chips.appendChild(c);
+  });
+  document.querySelectorAll("#order-chips .chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      orderMode = c.getAttribute("data-order");
+      try { localStorage.setItem(ORDER_KEY, orderMode); } catch(e){}
+      renderHome();
+    });
+  });
+  $("mode-type").addEventListener("click", function(){ mode = "type"; try { localStorage.setItem(MODE_KEY, mode); } catch(e){} renderHome(); });
+  $("mode-oral").addEventListener("click", function(){ mode = "oral"; try { localStorage.setItem(MODE_KEY, mode); } catch(e){} renderHome(); });
+  $("start-all").addEventListener("click", startAll);
+  $("start-weak").addEventListener("click", startWeak);
+  $("btn-check").addEventListener("click", checkAnswer);
+  $("btn-dontknow").addEventListener("click", dontKnow);
+  $("btn-reveal").addEventListener("click", revealOral);
+  $("btn-judge-ok").addEventListener("click", function(){ judgeOral(true); });
+  $("btn-judge-ng").addEventListener("click", function(){ judgeOral(false); });
+  $("btn-next").addEventListener("click", nextQuestion);
+  $("btn-skip").addEventListener("click", skipQuestion);
+  document.querySelectorAll(".btn-top").forEach(function(b){
+    b.addEventListener("click", function(){ showScreen("home"); renderHome(); });
+  });
+  renderHome();
+  showScreen("home");
+});
+</script>
+</body>
+</html>

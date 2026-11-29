@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>例文集ドリル（L8・L9・L10）</title>
+<style>
+  :root {
+    --ink: #1f2430; --ink-soft: #5b6472; --accent: #2563eb; --accent-soft: #e8effd;
+    --ok: #15803d; --ok-bg: #e7f6ec; --ng: #dc2626; --ng-bg: #fdecec;
+    --card: #ffffff; --line: #e3e7ee; --gold: #d97706;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #f4f6fa; color: var(--ink); padding: max(14px, env(safe-area-inset-top)) 14px 40px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  a.back { color: var(--accent); text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+  h1 { font-size: 1.7rem; margin: 8px 0 2px; }
+  .subtitle { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 18px; margin: 12px 0; box-shadow: 0 1px 3px rgba(20,30,60,.05); }
+  .master-box { text-align: center; }
+  .master-num { font-size: 1.5rem; font-weight: 800; }
+  .master-num .gold { color: var(--gold); }
+  .bar { height: 12px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+  .bar > div { height: 100%; background: var(--gold); border-radius: 999px; transition: width .3s; }
+  .note { color: var(--ink-soft); font-size: 0.85rem; text-align: center; margin: 8px 0 0; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+    font-size: 1.05rem; font-weight: 700; min-height: 52px; padding: 10px 16px; width: 100%; }
+  .start-btn { background: var(--accent); color: #fff; margin: 6px 0; }
+  .wide-btn { background: var(--accent-soft); color: var(--accent); margin: 6px 0; }
+  .ghost-btn { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); margin: 6px 0; font-weight: 600; }
+  .ghost-btn.dontknow { color: #c0392b; border-color: #e5b4ae; }
+  .mode-toggle { display: flex; gap: 8px; margin: 0 0 12px; }
+  .mode-toggle button { flex: 1; padding: 12px 6px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; font-size: 1rem; font-weight: 800; color: var(--ink-soft); min-height: 48px; width: auto; }
+  .mode-toggle button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg-label { font-size: 0.85rem; color: var(--ink-soft); font-weight: 700; margin: 14px 0 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { width: auto; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line);
+    background: #fff; font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .quiz-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); font-size: 0.9rem; margin: 6px 2px; }
+  .top-btn { width: auto; min-height: 44px; padding: 8px 14px; font-size: 0.9rem; background: #fff; border: 1px solid var(--line); color: var(--ink-soft); }
+  .q-label { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 4px; }
+  .fail-badge { color: var(--ng); font-size: 0.85rem; font-weight: 700; margin: 2px 0 0; min-height: 1.2em; }
+  .q-jp { font-size: 1.25rem; font-weight: 700; margin: 4px 0 10px; line-height: 1.5; }
+  .sentence { font-size: 1.3rem; line-height: 2.1; font-weight: 600; }
+  .sentence input { font-family: inherit; font-size: 1.2rem; font-weight: 700; color: var(--ink);
+    border: none; border-bottom: 3px solid var(--accent); background: #eef3fe; border-radius: 6px 6px 0 0;
+    padding: 2px 6px; margin: 0 2px; text-align: center; }
+  .sentence input:focus { outline: none; background: #dbe7fd; }
+  .sentence input.ok { border-bottom-color: var(--ok); background: var(--ok-bg); }
+  .sentence input.ng { border-bottom-color: var(--ng); background: var(--ng-bg); }
+  .blank-slot { display: inline-block; border-bottom: 3px solid var(--accent); color: var(--accent);
+    font-weight: 800; padding: 0 4px; margin: 0 2px; min-width: 3em; text-align: center; }
+  .result { border-radius: 12px; padding: 14px; margin: 12px 0; font-weight: 700; display: none; }
+  .result.ok { background: var(--ok-bg); color: var(--ok); display: block; }
+  .result.ng { background: var(--ng-bg); color: var(--ng); display: block; }
+  .result .full { color: var(--ink); font-size: 1.15rem; margin-top: 6px; }
+  .judge-row { display: flex; gap: 10px; margin-top: 12px; }
+  .judge-row button { flex: 1; min-height: 56px; font-size: 1.15rem; font-weight: 800; }
+  .ok-btn { background: #15803d; color: #fff; }
+  .ng-btn { background: #dc2626; color: #fff; }
+  .speak-btn { background: #fff; border: 2px solid var(--accent); color: var(--accent); border-radius: 999px;
+    width: auto; min-height: 48px; padding: 8px 20px; font-size: 1rem; display: block; margin: 12px auto 2px; }
+  .done-box { text-align: center; }
+  .done-box h2 { margin: 4px 0 8px; }
+
+  .q-word { font-size: 1.3rem; font-weight: 700; margin: 4px 0 6px; line-height: 1.6; }
+  textarea.answer { width: 100%; font-size: 1.25rem; font-weight: 700; padding: 12px 14px; margin: 14px 0 10px;
+    border: 2px solid var(--line); border-radius: 12px; font-family: inherit; color: var(--ink); resize: vertical; }
+  textarea.answer:focus { border-color: var(--accent); outline: none; }
+  .oral-answer { font-size: 1.35rem; font-weight: 800; margin: 14px 0 4px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">‹ RYU学習ポータルに戻る</a>
+  <h1>例文集ドリル</h1>
+  <p class="subtitle">英作文NT1 例文集（L8・L9・L10・全160文）— 日本語を見て、英文を全部書く</p>
+
+  <div id="screen-home">
+    <div class="mode-toggle">
+      <button id="mode-type">✍️ タイピング</button>
+      <button id="mode-oral">🗣 口頭で答える</button>
+    </div>
+    <div class="card master-box">
+      <div class="master-num">できた <span class="gold" id="done-count">0</span> / 160 文</div>
+      <div class="bar"><div id="done-bar" style="width:0%"></div></div>
+      <p class="note">「できた」は、タイピングで正解したときだけ付きます。口頭で「できた」でも付きません。口頭で「できなかった」ときは、間違えた回数に数えます。間違えたら、直後にもう一度入力します（その正解は数えません）。</p>
+    </div>
+    <p class="seg-label">レッスン</p>
+    <div class="chip-row" id="lesson-chips">
+      <button class="chip" data-lesson="all">全部</button>
+      <button class="chip" data-lesson="L8">L8</button>
+      <button class="chip" data-lesson="L9">L9</button>
+      <button class="chip" data-lesson="L10">L10</button>
+    </div>
+    <p class="seg-label">出題の順番</p>
+    <div class="chip-row" id="order-chips">
+      <button class="chip" data-order="fail">間違いが多い順</button>
+      <button class="chip" data-order="shuffle">シャッフル</button>
+      <button class="chip" data-order="print">プリントの順番</button>
+    </div>
+    <div style="height:10px"></div>
+    <button class="start-btn" id="start-all">全問スタート</button>
+    <button class="wide-btn" id="start-weak">苦手だけ</button>
+  </div>
+
+  <div id="screen-quiz" style="display:none">
+    <div class="quiz-head">
+      <span id="quiz-label"></span><span id="q-count"></span>
+      <button class="top-btn btn-top">トップに戻る</button>
+    </div>
+    <div class="card">
+      <p class="q-label" id="q-label"></p>
+      <p class="fail-badge" id="fail-badge"></p>
+      <p class="q-word" id="q-word"></p>
+      <div id="type-controls">
+        <textarea class="answer" id="answer-input" rows="3" autocomplete="off" autocapitalize="off" placeholder="英文を全部入力"></textarea>
+        <button class="start-btn" id="btn-check">答え合わせ</button>
+        <button class="ghost-btn dontknow" id="btn-dontknow">わからない</button>
+      </div>
+      <div id="oral-controls" style="display:none">
+        <div class="oral-answer" id="oral-answer" style="display:none"></div>
+        <button class="start-btn" id="btn-reveal">答えを見る</button>
+        <div class="judge-row" id="judge-row" style="display:none">
+          <button class="ok-btn" id="btn-judge-ok">できた</button>
+          <button class="ng-btn" id="btn-judge-ng">できなかった</button>
+        </div>
+      </div>
+      <div class="result" id="result"></div>
+      <button class="start-btn" id="btn-next" style="display:none">次の問題へ</button>
+      <button class="ghost-btn" id="btn-skip">スキップ</button>
+    </div>
+  </div>
+
+  <div id="screen-done" style="display:none">
+    <div class="card done-box">
+      <h2>🎉 一周おわり</h2>
+      <p id="done-msg"></p>
+      <button class="start-btn btn-top">トップに戻る</button>
+    </div>
+  </div>
+</div>
+<script>
+var ITEMS = [{"id": "r1", "idx": 1, "lesson": "L8", "jp": "メアリーは昨夜テレビを見ました。", "en": "Mary watched TV last night.", "acc": ["Mary watched TV last night."]}, {"id": "r2", "idx": 2, "lesson": "L8", "jp": "私たちは昨日、日本語を勉強しました。", "en": "We studied Japanese yesterday.", "acc": ["We studied Japanese yesterday."]}, {"id": "r3", "idx": 3, "lesson": "L8", "jp": "ミキは昨日、ピアノを練習しませんでした。", "en": "Miki didn't practice the piano yesterday.", "acc": ["Miki didn't practice the piano yesterday."]}, {"id": "r4", "idx": 4, "lesson": "L8", "jp": "あなたはこのコンピューターを使いましたか。 はい、使いました。 / いいえ、使いませんでした。", "en": "Did you use this computer? Yes, I did. / No, I did not (didn't).", "acc": ["Did you use this computer? No, I did not didn't.", "Did you use this computer? No, I did not.", "Did you use this computer? Yes, I did.", "Did you use this computer? Yes, I did. / No, I did not didn't.", "Did you use this computer? Yes, I did. / No, I did not.", "No, I did not didn't.", "No, I did not."]}, {"id": "r5", "idx": 5, "lesson": "L8", "jp": "あなたはいつ車を洗いましたか。 私は先週、それを洗いました。", "en": "When did you wash your car? I washed it last week.", "acc": ["When did you wash your car? I washed it last week."]}, {"id": "r6", "idx": 6, "lesson": "L8", "jp": "昨日、誰が昼食を作りましたか。 ジェーンと私です。", "en": "Who cooked lunch yesterday? Jane and I did.", "acc": ["Who cooked lunch yesterday? Jane and I did."]}, {"id": "r7", "idx": 7, "lesson": "L8", "jp": "私は先週の日曜日に公園へ行きました。", "en": "I went to the park last Sunday.", "acc": ["I went to the park last Sunday."]}, {"id": "r8", "idx": 8, "lesson": "L8", "jp": "タケシは昨日、大きな犬を見ました。", "en": "Takeshi saw a big dog yesterday.", "acc": ["Takeshi saw a big dog yesterday."]}, {"id": "r9", "idx": 9, "lesson": "L8", "jp": "あなたたちは昨日、トムに会いましたか。 はい、会いました。 / いいえ、会いませんでした。", "en": "Did you meet Tom yesterday? Yes, we did. / No, we did not (didn't).", "acc": ["Did you meet Tom yesterday? No, we did not didn't.", "Did you meet Tom yesterday? No, we did not.", "Did you meet Tom yesterday? Yes, we did.", "Did you meet Tom yesterday? Yes, we did. / No, we did not didn't.", "Did you meet Tom yesterday? Yes, we did. / No, we did not.", "No, we did not didn't.", "No, we did not."]}, {"id": "r10", "idx": 10, "lesson": "L8", "jp": "サムは昨夜、ここに来ませんでした。", "en": "Sam didn't come here last night.", "acc": ["Sam didn't come here last night."]}, {"id": "r11", "idx": 11, "lesson": "L8", "jp": "あなたは今朝、何を食べましたか。 私はパンとサラダを食べました。", "en": "What did you eat this morning? I ate bread and salad.", "acc": ["What did you eat this morning? I ate bread and salad."]}, {"id": "r12", "idx": 12, "lesson": "L8", "jp": "ケンは先月、英単語を300語覚えました。", "en": "Ken learned 300 English words last month.", "acc": ["Ken learned 300 English words last month."]}, {"id": "r13", "idx": 13, "lesson": "L8", "jp": "彼女は去年、この市に住んでいました。", "en": "She lived in this city last year.", "acc": ["She lived in this city last year."]}, {"id": "r14", "idx": 14, "lesson": "L8", "jp": "私の兄（弟）は先週、タブレットを落としました。", "en": "My brother dropped his tablet last week.", "acc": ["My brother dropped his tablet last week."]}, {"id": "r15", "idx": 15, "lesson": "L8", "jp": "ボブとトムは1時間前に数学を勉強しました。", "en": "Bob and Tom studied math an hour ago.", "acc": ["Bob and Tom studied math an hour ago."]}, {"id": "r16", "idx": 16, "lesson": "L8", "jp": "私は今朝、朝食の後で歯を磨きました。", "en": "I brushed my teeth after breakfast this morning.", "acc": ["I brushed my teeth after breakfast this morning."]}, {"id": "r17", "idx": 17, "lesson": "L8", "jp": "私たちは昨日、昼食の後で机と椅子を運びました。", "en": "We carried the desk and the chair after lunch yesterday.", "acc": ["We carried the desk and the chair after lunch yesterday."]}, {"id": "r18", "idx": 18, "lesson": "L8", "jp": "サムは昨日、日本語をあまり熱心に勉強しませんでした。", "en": "Sam didn't (did not) study Japanese very hard yesterday.", "acc": ["Sam didn't did not study Japanese very hard yesterday.", "Sam didn't study Japanese very hard yesterday."]}, {"id": "r19", "idx": 19, "lesson": "L8", "jp": "その少年は私の質問に答えませんでした。", "en": "The boy didn't answer my question.", "acc": ["The boy didn't answer my question."]}, {"id": "r20", "idx": 20, "lesson": "L8", "jp": "メアリーと私は昨夜、オンラインで動画を見ませんでした。", "en": "Mary and I didn't (did not) watch videos online last night.", "acc": ["Mary and I didn't did not watch videos online last night.", "Mary and I didn't watch videos online last night."]}, {"id": "r21", "idx": 21, "lesson": "L8", "jp": "私のコンピューターは2週間前、動きませんでした。", "en": "My computer didn't work two weeks ago.", "acc": ["My computer didn't work two weeks ago."]}, {"id": "r22", "idx": 22, "lesson": "L8", "jp": "A：タクヤは先週の日曜日に数学を勉強しましたか。 B：はい、しました。 / いいえ、しませんでした。", "en": "A: Did Takuya study math last Sunday? B: Yes, he did. / No, he didn't.", "acc": ["A: Did Takuya study math last Sunday? B: Yes, he did.", "A: Did Takuya study math last Sunday? B: Yes, he did. / No, he didn't.", "A: Did Takuya study math last Sunday? No, he didn't.", "No, he didn't."]}, {"id": "r23", "idx": 23, "lesson": "L8", "jp": "A：あなたは今朝、リサに電話しましたか。 B：はい、しました。 / いいえ、しませんでした。", "en": "A: Did you call Lisa this morning? B: Yes, I did. / No, I didn't.", "acc": ["A: Did you call Lisa this morning? B: Yes, I did.", "A: Did you call Lisa this morning? B: Yes, I did. / No, I didn't.", "A: Did you call Lisa this morning? No, I didn't.", "No, I didn't."]}, {"id": "r24", "idx": 24, "lesson": "L8", "jp": "A：あなたはいつトムに会いましたか。 B：昨日、彼に会いました。", "en": "A: When did you meet Tom? B: I met him yesterday.", "acc": ["A: When did you meet Tom? B: I met him yesterday."]}, {"id": "r25", "idx": 25, "lesson": "L8", "jp": "A：あなたは昨日の午後、どこで勉強しましたか。 B：ケンの家で勉強しました。", "en": "A: Where did you study yesterday afternoon? B: I studied at Ken's house.", "acc": ["A: Where did you study yesterday afternoon? B: I studied at Ken's house."]}, {"id": "r26", "idx": 26, "lesson": "L8", "jp": "A：誰がこれらの紙人形を作りましたか。 B：ユミです。", "en": "A: Who made these paper dolls? B: Yumi did.", "acc": ["A: Who made these paper dolls? B: Yumi did."]}, {"id": "r27", "idx": 27, "lesson": "L8", "jp": "A：誰がこのレポートを書きましたか。 B：私です。", "en": "A: Who wrote this report? B: I did.", "acc": ["A: Who wrote this report? B: I did."]}, {"id": "r28", "idx": 28, "lesson": "L8", "jp": "トムは2時間前にこの手紙を読みました。", "en": "Tom read this letter two hours ago.", "acc": ["Tom read this letter two hours ago."]}, {"id": "r29", "idx": 29, "lesson": "L8", "jp": "私はおととい、ビルと一緒に昼食を食べました。", "en": "I had lunch with Bill the day before yesterday.", "acc": ["I had lunch with Bill the day before yesterday."]}, {"id": "r30", "idx": 30, "lesson": "L8", "jp": "私たちのパーティーは昨日、5時に始まりました。", "en": "Our party began at five yesterday.", "acc": ["Our party began at five yesterday."]}, {"id": "r31", "idx": 31, "lesson": "L8", "jp": "メアリーは昨夜、タクヤに動画をいくつか送りました。", "en": "Mary sent some videos to Takuya last night.", "acc": ["Mary sent some videos to Takuya last night."]}, {"id": "r32", "idx": 32, "lesson": "L8", "jp": "彼は先週末、私たちを野球の試合に連れて行きました。", "en": "He took us to the baseball game last weekend.", "acc": ["He took us to the baseball game last weekend."]}, {"id": "r33", "idx": 33, "lesson": "L8", "jp": "彼は去年、アメリカで日本語を教えました。", "en": "He taught Japanese in America last year.", "acc": ["He taught Japanese in America last year."]}, {"id": "r34", "idx": 34, "lesson": "L8", "jp": "私は先週の日曜日の午前中に宿題をしました。", "en": "I did my homework in the morning last Sunday.", "acc": ["I did my homework in the morning last Sunday."]}, {"id": "r35", "idx": 35, "lesson": "L8", "jp": "彼は自分の腕時計を机の上に置きました。", "en": "He put his watch on the desk.", "acc": ["He put his watch on the desk."]}, {"id": "r36", "idx": 36, "lesson": "L8", "jp": "エミはパーティーにチョコレートケーキを持ってきました。", "en": "Emi brought a chocolate cake to the party.", "acc": ["Emi brought a chocolate cake to the party."]}, {"id": "r37", "idx": 37, "lesson": "L8", "jp": "ケンは昨日の朝、たくさんの牛乳を飲みました。", "en": "Ken drank a lot of milk yesterday morning.", "acc": ["Ken drank a lot of milk yesterday morning."]}, {"id": "r38", "idx": 38, "lesson": "L8", "jp": "ボブはおととい、7時に家を出ました。", "en": "Bob left home at seven the day before yesterday.", "acc": ["Bob left home at seven the day before yesterday."]}, {"id": "r39", "idx": 39, "lesson": "L8", "jp": "私たちは昨日、英語の歌を歌いました。", "en": "We sang an English song yesterday.", "acc": ["We sang an English song yesterday."]}, {"id": "r40", "idx": 40, "lesson": "L8", "jp": "その少女は日本のアニメについてたくさんのことを知っていました。", "en": "The girl knew a lot about Japanese anime.", "acc": ["The girl knew a lot about Japanese anime."]}, {"id": "r41", "idx": 41, "lesson": "L8", "jp": "私は昨夜、10時半に寝ました。", "en": "I went to bed at ten thirty last night.", "acc": ["I went to bed at ten thirty last night."]}, {"id": "r42", "idx": 42, "lesson": "L8", "jp": "A：彼らはたくさんの本を売りましたか。 B：はい、売りました。 / いいえ、売りませんでした。", "en": "A: Did they sell a lot of books? B: Yes, they did. / No, they didn't.", "acc": ["A: Did they sell a lot of books? B: Yes, they did.", "A: Did they sell a lot of books? B: Yes, they did. / No, they didn't.", "A: Did they sell a lot of books? No, they didn't.", "No, they didn't."]}, {"id": "r43", "idx": 43, "lesson": "L8", "jp": "A：彼女は3日前、サムと一緒にデパートへ買い物に行きましたか。 B：はい、行きました。 / いいえ、行きませんでした。", "en": "A: Did she go shopping in a department store with Sam three days ago? B: Yes, she did. / No, she didn't.", "acc": ["A: Did she go shopping in a department store with Sam three days ago? B: Yes, she did.", "A: Did she go shopping in a department store with Sam three days ago? B: Yes, she did. / No, she didn't.", "A: Did she go shopping in a department store with Sam three days ago? No, she didn't.", "No, she didn't."]}, {"id": "r44", "idx": 44, "lesson": "L8", "jp": "A：シンジはこの前の日曜日に海で泳ぎましたか。 B：はい、泳ぎました。 / いいえ、泳ぎませんでした。", "en": "A: Did Shinji swim in the sea last Sunday? B: Yes, he did. / No, he didn't.", "acc": ["A: Did Shinji swim in the sea last Sunday? B: Yes, he did.", "A: Did Shinji swim in the sea last Sunday? B: Yes, he did. / No, he didn't.", "A: Did Shinji swim in the sea last Sunday? No, he didn't.", "No, he didn't."]}, {"id": "r45", "idx": 45, "lesson": "L8", "jp": "私たちは彼らと英語で話しませんでした。", "en": "We didn't (did not) speak English with them.", "acc": ["We didn't did not speak English with them.", "We didn't speak English with them."]}, {"id": "r46", "idx": 46, "lesson": "L8", "jp": "リサとメアリーはパーティーに来ませんでした。", "en": "Lisa and Mary didn't come to the party.", "acc": ["Lisa and Mary didn't come to the party."]}, {"id": "r47", "idx": 47, "lesson": "L8", "jp": "A：ボブは昨日、何を買いましたか。 B：彼はタブレットを買いました。", "en": "A: What did Bob buy yesterday? B: He bought a tablet.", "acc": ["A: What did Bob buy yesterday? B: He bought a tablet."]}, {"id": "r48", "idx": 48, "lesson": "L8", "jp": "A：あなたのお母さんはあなたに何と言いましたか。 B：彼女は「学校に遅刻するな」と言いました。", "en": "A: What did your mother say to you? B: She said, \"Don't be late for school\".", "acc": ["A: What did your mother say to you? B: She said, \"Don't be late for school\"."]}, {"id": "r49", "idx": 49, "lesson": "L8", "jp": "A：あなたは今朝、何時に起きましたか。 B：6時半に起きました。", "en": "A: What time did you get up this morning? B: I got up at six thirty.", "acc": ["A: What time did you get up this morning? B: I got up at six thirty."]}, {"id": "r50", "idx": 50, "lesson": "L8", "jp": "A：あなたはいつこのケーキを作りましたか。 B：今朝、作りました。", "en": "A: When did you make this cake? B: I made it this morning.", "acc": ["A: When did you make this cake? B: I made it this morning."]}, {"id": "r51", "idx": 51, "lesson": "L8", "jp": "A：ジョンとエミは昨日の朝、どこを走りましたか。 B：公園を走りました。", "en": "A: Where did John and Emi run yesterday morning? B: They ran in the park.", "acc": ["A: Where did John and Emi run yesterday morning? B: They ran in the park."]}, {"id": "r52", "idx": 52, "lesson": "L9", "jp": "私は昨日、病気でした。", "en": "I was sick yesterday.", "acc": ["I was sick yesterday."]}, {"id": "r53", "idx": 53, "lesson": "L9", "jp": "私たちは2年前、ニューヨークにいました。", "en": "We were in New York two years ago.", "acc": ["We were in New York two years ago."]}, {"id": "r54", "idx": 54, "lesson": "L9", "jp": "ケンジは昨日、家にいませんでした。", "en": "Kenji wasn't at home yesterday.", "acc": ["Kenji wasn't at home yesterday."]}, {"id": "r55", "idx": 55, "lesson": "L9", "jp": "あなたは昨晩、忙しかったのですか。はい、忙しかったです。／いいえ、忙しくありませんでした。", "en": "Were you busy last night? Yes, I was. / No, I wasn't.", "acc": ["No, I wasn't.", "Were you busy last night? No, I wasn't.", "Were you busy last night? Yes, I was.", "Were you busy last night? Yes, I was. / No, I wasn't."]}, {"id": "r56", "idx": 56, "lesson": "L9", "jp": "彼はその時どこにいましたか。図書館にいました。", "en": "Where was he at that time? He was in the library.", "acc": ["Where was he at that time? He was in the library."]}, {"id": "r57", "idx": 57, "lesson": "L9", "jp": "私たちはその時、野球をしていました。", "en": "We were playing baseball then.", "acc": ["We were playing baseball then."]}, {"id": "r58", "idx": 58, "lesson": "L9", "jp": "彼はその時、公園で走っていませんでした。", "en": "He wasn't running in the park at that time.", "acc": ["He wasn't running in the park at that time."]}, {"id": "r59", "idx": 59, "lesson": "L9", "jp": "ヒロコはその時、テレビを見ていましたか。はい、見ていました。／いいえ、見ていませんでした。", "en": "Was Hiroko watching TV then? Yes, she was. / No, she wasn't.", "acc": ["No, she wasn't.", "Was Hiroko watching TV then? No, she wasn't.", "Was Hiroko watching TV then? Yes, she was.", "Was Hiroko watching TV then? Yes, she was. / No, she wasn't."]}, {"id": "r60", "idx": 60, "lesson": "L9", "jp": "あなたはその時、何をしていましたか。本を読んでいました。", "en": "What were you doing then? I was reading a book.", "acc": ["What were you doing then? I was reading a book."]}, {"id": "r61", "idx": 61, "lesson": "L9", "jp": "今日は何月何日ですか。9月13日です。", "en": "What is the date today? It's September 13.", "acc": ["What is the date today? It's September 13."]}, {"id": "r62", "idx": 62, "lesson": "L9", "jp": "今日は何曜日ですか。木曜日です。", "en": "What day is it today? It's Thursday.", "acc": ["What day is it today? It's Thursday."]}, {"id": "r63", "idx": 63, "lesson": "L9", "jp": "今何時ですか。9時です。", "en": "What time is it now? It's nine o'clock.", "acc": ["What time is it now? It's nine o'clock."]}, {"id": "r64", "idx": 64, "lesson": "L9", "jp": "今日の天気はどうですか。晴れです。", "en": "How's the weather today? It's sunny.", "acc": ["How's the weather today? It's sunny."]}, {"id": "r65", "idx": 65, "lesson": "L9", "jp": "今年の夏はとても暑いです。", "en": "It is very hot this summer.", "acc": ["It is very hot this summer."]}, {"id": "r66", "idx": 66, "lesson": "L9", "jp": "部屋の中は暗かったです。", "en": "It was dark in the room.", "acc": ["It was dark in the room."]}, {"id": "r67", "idx": 67, "lesson": "L9", "jp": "ここから大阪駅までどのくらいですか。約1キロです。", "en": "How far is it from here to Osaka Station? It's about one kilometer.", "acc": ["How far is it from here to Osaka Station? It's about one kilometer."]}, {"id": "r68", "idx": 68, "lesson": "L9", "jp": "マイクは先週の月曜日、病気で寝ていました。", "en": "Mike was sick in bed last Monday.", "acc": ["Mike was sick in bed last Monday."]}, {"id": "r69", "idx": 69, "lesson": "L9", "jp": "私の兄（弟）は昨日の朝、学校に遅刻しました。", "en": "My brother was late for school yesterday morning.", "acc": ["My brother was late for school yesterday morning."]}, {"id": "r70", "idx": 70, "lesson": "L9", "jp": "そうですね、私たちはその時、のどが渇いていました。", "en": "Well, we were thirsty at that time.", "acc": ["Well, we were thirsty at that time."]}, {"id": "r71", "idx": 71, "lesson": "L9", "jp": "カヨと私は昨日、おなかがすいていました。", "en": "Kayo and I were hungry yesterday.", "acc": ["Kayo and I were hungry yesterday."]}, {"id": "r72", "idx": 72, "lesson": "L9", "jp": "タケシは2時間前、両親と一緒にいませんでした。", "en": "Takeshi wasn't with his parents two hours ago.", "acc": ["Takeshi wasn't with his parents two hours ago."]}, {"id": "r73", "idx": 73, "lesson": "L9", "jp": "彼らは5年前、この学校の生徒ではありませんでした。", "en": "They weren't students at this school five years ago.", "acc": ["They weren't students at this school five years ago."]}, {"id": "r74", "idx": 74, "lesson": "L9", "jp": "彼らは昨日、学校にいましたか。はい、いました。／いいえ、いませんでした。", "en": "Were they at school yesterday? Yes, they were. / No, they weren't.", "acc": ["No, they weren't.", "Were they at school yesterday? No, they weren't.", "Were they at school yesterday? Yes, they were.", "Were they at school yesterday? Yes, they were. / No, they weren't."]}, {"id": "r75", "idx": 75, "lesson": "L9", "jp": "ジョンは日曜日の夜、疲れていましたか。はい、疲れていました。いいえ、疲れていませんでした。", "en": "Was John tired on Sunday night? Yes, he was. / No, he wasn't [was not].", "acc": ["No, he was not.", "No, he wasn't.", "Was John tired on Sunday night? No, he was not.", "Was John tired on Sunday night? No, he wasn't.", "Was John tired on Sunday night? Yes, he was.", "Was John tired on Sunday night? Yes, he was. / No, he was not.", "Was John tired on Sunday night? Yes, he was. / No, he wasn't."]}, {"id": "r76", "idx": 76, "lesson": "L9", "jp": "ケンは今朝9時、どこにいましたか。彼はコーヒーショップにいました。", "en": "Where was Ken at nine this morning? He was at the coffee shop.", "acc": ["Where was Ken at nine this morning? He was at the coffee shop."]}, {"id": "r77", "idx": 77, "lesson": "L9", "jp": "あなたの妹（姉）はそのとき、何歳でしたか。彼女は9歳でした。", "en": "How old was your sister then? She was nine (years old).", "acc": ["How old was your sister then? She was nine years old.", "How old was your sister then? She was nine."]}, {"id": "r78", "idx": 78, "lesson": "L9", "jp": "そのとき、誰があなたに腹を立てていましたか。メアリーです。", "en": "Who was angry at you at that time? Mary was.", "acc": ["Who was angry at you at that time? Mary was."]}, {"id": "r79", "idx": 79, "lesson": "L9", "jp": "私は昨日の午前10時にバドミントンをしていました。", "en": "I was playing badminton at 10 a.m. yesterday.", "acc": ["I was playing badminton at 10 a.m. yesterday."]}, {"id": "r80", "idx": 80, "lesson": "L9", "jp": "私は昨日の午後1時に本を読んでいました。", "en": "I was reading a book at 1 p.m. yesterday.", "acc": ["I was reading a book at 1 p.m. yesterday."]}, {"id": "r81", "idx": 81, "lesson": "L9", "jp": "ビルとサムは昨夜8時、サムの家でオンラインで動画を見ていました。", "en": "Bill and Sam were watching videos online at Sam's house at eight last night.", "acc": ["Bill and Sam were watching videos online at Sam's house at eight last night."]}, {"id": "r82", "idx": 82, "lesson": "L9", "jp": "何人かの女の子がプールで泳いでいました。", "en": "Some girls were swimming in the pool.", "acc": ["Some girls were swimming in the pool."]}, {"id": "r83", "idx": 83, "lesson": "L9", "jp": "リサはブライアンを待っていませんでした。", "en": "Lisa wasn't [was not] waiting for Brian.", "acc": ["Lisa was not waiting for Brian.", "Lisa wasn't waiting for Brian."]}, {"id": "r84", "idx": 84, "lesson": "L9", "jp": "私たちはその時、キャッチボールをしていませんでした。", "en": "We weren't playing catch at that time.", "acc": ["We weren't playing catch at that time."]}, {"id": "r85", "idx": 85, "lesson": "L9", "jp": "トムと私はその時、一緒にテレビを見ていませんでした。", "en": "Tom and I weren't watching TV together then.", "acc": ["Tom and I weren't watching TV together then."]}, {"id": "r86", "idx": 86, "lesson": "L9", "jp": "あなたは昨日の朝、犬の散歩をしていましたか。はい、していました。／いいえ、していませんでした。", "en": "Were you walking your dog yesterday morning? Yes, I was. / No, I wasn't.", "acc": ["No, I wasn't.", "Were you walking your dog yesterday morning? No, I wasn't.", "Were you walking your dog yesterday morning? Yes, I was.", "Were you walking your dog yesterday morning? Yes, I was. / No, I wasn't."]}, {"id": "r87", "idx": 87, "lesson": "L9", "jp": "彼は昨夜8時に部屋で勉強していましたか。はい、していました。／いいえ、していませんでした。", "en": "Was he studying in his room at eight last night? Yes, he was. / No, he wasn't.", "acc": ["No, he wasn't.", "Was he studying in his room at eight last night? No, he wasn't.", "Was he studying in his room at eight last night? Yes, he was.", "Was he studying in his room at eight last night? Yes, he was. / No, he wasn't."]}, {"id": "r88", "idx": 88, "lesson": "L9", "jp": "誰がギターを弾いていましたか。私の父です。", "en": "Who was playing the guitar? My father was.", "acc": ["Who was playing the guitar? My father was."]}, {"id": "r89", "idx": 89, "lesson": "L9", "jp": "あなたはそのとき、どこで勉強していましたか。私は家で勉強していました。", "en": "Where were you studying then? I was studying at home.", "acc": ["Where were you studying then? I was studying at home."]}, {"id": "r90", "idx": 90, "lesson": "L9", "jp": "ニューヨークは今、何時ですか。朝の7時です。", "en": "What time is it in New York? It's seven in the morning.", "acc": ["What time is it in New York? It's seven in the morning."]}, {"id": "r91", "idx": 91, "lesson": "L9", "jp": "今日は何曜日ですか。水曜日です。", "en": "What day is it today? It's Wednesday.", "acc": ["What day is it today? It's Wednesday."]}, {"id": "r92", "idx": 92, "lesson": "L9", "jp": "今日は何曜日ですか。金曜日です。", "en": "What day of the week is it today? It's [It is] Friday.", "acc": ["What day of the week is it today? It is Friday.", "What day of the week is it today? It's Friday."]}, {"id": "r93", "idx": 93, "lesson": "L9", "jp": "今日は何月何日ですか。9月7日です。", "en": "What is the date today? It's September 7.", "acc": ["What is the date today? It's September 7."]}, {"id": "r94", "idx": 94, "lesson": "L9", "jp": "今日は何月何日ですか。4月11日です。", "en": "What day of the month is it today? It's [It is] April 11.", "acc": ["What day of the month is it today? It is April 11.", "What day of the month is it today? It's April 11."]}, {"id": "r95", "idx": 95, "lesson": "L9", "jp": "昨日は雨が降っていて、風も強かったです。", "en": "It was rainy and windy yesterday.", "acc": ["It was rainy and windy yesterday."]}, {"id": "r96", "idx": 96, "lesson": "L9", "jp": "今はとても寒く、雪が降っています。", "en": "It is very cold and snowy now.", "acc": ["It is very cold and snowy now."]}, {"id": "r97", "idx": 97, "lesson": "L9", "jp": "今日のロンドンの天気はどうですか。曇りです。", "en": "How is the weather in London today? It's cloudy.", "acc": ["How is the weather in London today? It's cloudy."]}, {"id": "r98", "idx": 98, "lesson": "L9", "jp": "仙台の天気はどうでしたか。雪が降っていました。", "en": "What was the weather like in Sendai? It was snowing.", "acc": ["What was the weather like in Sendai? It was snowing."]}, {"id": "r99", "idx": 99, "lesson": "L9", "jp": "外は暗いですか。はい、暗いです。／いいえ、暗くありません。", "en": "Is it dark outside? Yes, it is. / No, it isn't.", "acc": ["Is it dark outside? No, it isn't.", "Is it dark outside? Yes, it is.", "Is it dark outside? Yes, it is. / No, it isn't.", "No, it isn't."]}, {"id": "r100", "idx": 100, "lesson": "L9", "jp": "ここからあなたの家までどのくらいの距離がありますか。約2キロメートルです。", "en": "How far is it from here to your house? It's about two kilometers.", "acc": ["How far is it from here to your house? It's about two kilometers."]}, {"id": "r101", "idx": 101, "lesson": "L9", "jp": "あなたの学校から駅までどのくらいの距離がありますか。約1.5キロメートルです。", "en": "How far is it from your school to the station? It's [It is] about 1.5 kilometers.", "acc": ["How far is it from your school to the station? It is about 1.5 kilometers.", "How far is it from your school to the station? It's about 1.5 kilometers."]}, {"id": "r102", "idx": 102, "lesson": "L9", "jp": "郵便局まではどのくらいかかりますか。歩いて約5分です。", "en": "How far is it to the post office? It's about five minutes' walk.", "acc": ["How far is it to the post office? It's about five minutes' walk."]}, {"id": "r103", "idx": 103, "lesson": "L10", "jp": "私は来週、京都、奈良、神戸を訪れるつもりです。", "en": "I am going to visit Kyoto, Nara and Kobe next week.", "acc": ["I am going to visit Kyoto, Nara and Kobe next week."]}, {"id": "r104", "idx": 104, "lesson": "L10", "jp": "今日は暑くなるでしょう。", "en": "It is going to be hot today.", "acc": ["It is going to be hot today."]}, {"id": "r105", "idx": 105, "lesson": "L10", "jp": "ユミは来週、テニスをするでしょうか。はい、するでしょう。／いいえ、しないでしょう。", "en": "Is Yumi going to play tennis next week? Yes, she is.／No, she isn't.", "acc": ["Is Yumi going to play tennis next week? Yes, she is.／No, she isn't."]}, {"id": "r106", "idx": 106, "lesson": "L10", "jp": "私は今日の午後、このコンピューターを使う予定はありません。", "en": "I am not going to use this computer this afternoon.", "acc": ["I am not going to use this computer this afternoon."]}, {"id": "r107", "idx": 107, "lesson": "L10", "jp": "あなたは今度の土曜日に何をするつもりですか。家で勉強するつもりです。", "en": "What are you going to do next Saturday? I'm going to study at home.", "acc": ["What are you going to do next Saturday? I'm going to study at home."]}, {"id": "r108", "idx": 108, "lesson": "L10", "jp": "誰がリサと一緒に夕食をとる予定ですか。メアリーです。", "en": "Who is going to have dinner with Lisa? Mary is.", "acc": ["Who is going to have dinner with Lisa? Mary is."]}, {"id": "r109", "idx": 109, "lesson": "L10", "jp": "ケンはどうやって通学しますか。自転車で通学します。", "en": "How does Ken go to school? He goes (to school) by bike.", "acc": ["How does Ken go to school? He goes by bike.", "How does Ken go to school? He goes to school by bike."]}, {"id": "r110", "idx": 110, "lesson": "L10", "jp": "あなたは毎日、どのくらいテレビを見ますか。1時間見ます。", "en": "How long do you watch TV every day? I watch TV for an hour.", "acc": ["How long do you watch TV every day? I watch TV for an hour."]}, {"id": "r111", "idx": 111, "lesson": "L10", "jp": "ミキはどのくらい(の頻度で)ピアノを練習しますか。1週間に2回練習します。", "en": "How often does Miki practice the piano? She practices twice a week.", "acc": ["How often does Miki practice the piano? She practices twice a week."]}, {"id": "r112", "idx": 112, "lesson": "L10", "jp": "なぜあなたはそんなに悲しいのですか。私のネコが病気だからです。", "en": "Why are you so sad? Because my cat is sick.", "acc": ["Why are you so sad? Because my cat is sick."]}, {"id": "r113", "idx": 113, "lesson": "L10", "jp": "なぜクミは冬が好きなのですか。スキーができるからです。", "en": "Why does Kumi like winter? Because she can ski.", "acc": ["Why does Kumi like winter? Because she can ski."]}, {"id": "r114", "idx": 114, "lesson": "L10", "jp": "今晩は雪になるでしょう。", "en": "It will be snowy this evening.", "acc": ["It will be snowy this evening."]}, {"id": "r115", "idx": 115, "lesson": "L10", "jp": "私はこのタブレットを買うつもりです。", "en": "I will buy this tablet.", "acc": ["I will buy this tablet."]}, {"id": "r116", "idx": 116, "lesson": "L10", "jp": "明日は雪は降らないでしょう。", "en": "It will not snow tomorrow.", "acc": ["It will not snow tomorrow."]}, {"id": "r117", "idx": 117, "lesson": "L10", "jp": "あなたは今日の午後、自分の部屋を掃除するつもりですか。はい、そのつもりです。／いいえ、そのつもりはありません。", "en": "Will you clean your room this afternoon? Yes, I will.／No, I won't.", "acc": ["Will you clean your room this afternoon? Yes, I will.／No, I won't."]}, {"id": "r118", "idx": 118, "lesson": "L10", "jp": "ここで音楽を聞いてもいいですよ。", "en": "You can listen to music here.", "acc": ["You can listen to music here."]}, {"id": "r119", "idx": 119, "lesson": "L10", "jp": "この新聞を読んでもいいですか。ええ、もちろん。", "en": "Can I read this newspaper? Yes, of course.", "acc": ["Can I read this newspaper? Yes, of course."]}, {"id": "r120", "idx": 120, "lesson": "L10", "jp": "この仕事を手伝ってくれますか。もちろん。", "en": "Can you help me with this work? Sure.", "acc": ["Can you help me with this work? Sure."]}, {"id": "r121", "idx": 121, "lesson": "L10", "jp": "この部屋でギターを弾いてもよろしい。", "en": "You may play the guitar in this room.", "acc": ["You may play the guitar in this room."]}, {"id": "r122", "idx": 122, "lesson": "L10", "jp": "この電話を使っていいですか。ええ、どうぞ。", "en": "May I use this telephone? Yes, certainly.", "acc": ["May I use this telephone? Yes, certainly."]}, {"id": "r123", "idx": 123, "lesson": "L10", "jp": "ケンジは彼女の名前を知っているかもしれません。", "en": "Kenji may know her name.", "acc": ["Kenji may know her name."]}, {"id": "r124", "idx": 124, "lesson": "L10", "jp": "試験には自分の鉛筆を持ってこなければなりません。", "en": "You must bring your pencil to the exam.", "acc": ["You must bring your pencil to the exam."]}, {"id": "r125", "idx": 125, "lesson": "L10", "jp": "あの黄色い自転車はビルのものに違いありません。", "en": "That yellow bike must be Bill's.", "acc": ["That yellow bike must be Bill's."]}, {"id": "r126", "idx": 126, "lesson": "L10", "jp": "美術館で走ってはいけません。", "en": "You must not run in the museum.", "acc": ["You must not run in the museum."]}, {"id": "r127", "idx": 127, "lesson": "L10", "jp": "彼らは今晩、一緒に夕食を食べる予定です。", "en": "They are going to have dinner together this evening.", "acc": ["They are going to have dinner together this evening."]}, {"id": "r128", "idx": 128, "lesson": "L10", "jp": "今晩は雨が降るでしょう。", "en": "It is going to rain tonight.", "acc": ["It is going to rain tonight."]}, {"id": "r129", "idx": 129, "lesson": "L10", "jp": "あなたは明後日、ミカと話す予定ですか。はい、その予定です。／いいえ、その予定はありません。", "en": "Are you going to talk with Mika the day after tomorrow? Yes, I am.／No, I'm not.", "acc": ["Are you going to talk with Mika the day after tomorrow? Yes, I am.／No, I'm not."]}, {"id": "r130", "idx": 130, "lesson": "L10", "jp": "あなたのお父さんは夏休みに富士山に登る予定ですか。はい、その予定です。／いいえ、その予定はありません。", "en": "Is your father going to climb Mt. Fuji during the summer vacation? Yes, he is.／No, he isn't.", "acc": ["Is your father going to climb Mt. Fuji during the summer vacation? Yes, he is.／No, he isn't."]}, {"id": "r131", "idx": 131, "lesson": "L10", "jp": "ケンと私は湖でスケートをする予定はありません。", "en": "Ken and I are not going to skate on the lake.", "acc": ["Ken and I are not going to skate on the lake."]}, {"id": "r132", "idx": 132, "lesson": "L10", "jp": "あなたは今週末、何をする予定ですか。私は日曜日に弟(兄)とキャッチボールをする予定です。", "en": "What are you going to do this weekend? I'm going to play catch with my brother on Sunday.", "acc": ["What are you going to do this weekend? I'm going to play catch with my brother on Sunday."]}, {"id": "r133", "idx": 133, "lesson": "L10", "jp": "今日の午後、誰が部屋を掃除する予定ですか。メアリーです。", "en": "Who is going to clean the room this afternoon? Mary is.", "acc": ["Who is going to clean the room this afternoon? Mary is."]}, {"id": "r134", "idx": 134, "lesson": "L10", "jp": "市立公園へはどうやって行けばよいですか。バスで行くことができます。", "en": "How can I get to the city park? You can get there by bus.", "acc": ["How can I get to the city park? You can get there by bus."]}, {"id": "r135", "idx": 135, "lesson": "L10", "jp": "あなたは週末をどのように過ごしますか。私はたいてい家にいます。", "en": "How do you spend your weekends? I'm usually at home.", "acc": ["How do you spend your weekends? I'm usually at home."]}, {"id": "r136", "idx": 136, "lesson": "L10", "jp": "旅行はどうでしたか。とてもよかったです。本当に楽しかったです。", "en": "How was your trip? It was great. I really enjoyed it.", "acc": ["How was your trip? It was great. I really enjoyed it."]}, {"id": "r137", "idx": 137, "lesson": "L10", "jp": "あなたは昨夜、どのくらい勉強しましたか。3時間勉強しました。", "en": "How long did you study last night? I studied for three hours.", "acc": ["How long did you study last night? I studied for three hours."]}, {"id": "r138", "idx": 138, "lesson": "L10", "jp": "あなたのおじさんは東京にどのくらい滞在する予定ですか。5日間滞在する予定です。", "en": "How long is your uncle going to stay in Tokyo? He's going to stay for five days.", "acc": ["How long is your uncle going to stay in Tokyo? He's going to stay for five days."]}, {"id": "r139", "idx": 139, "lesson": "L10", "jp": "あなたはどのくらいの頻度でお風呂に入りますか。私は1日に1回お風呂に入ります。", "en": "How often do you take a bath? I take a bath once a day.", "acc": ["How often do you take a bath? I take a bath once a day."]}, {"id": "r140", "idx": 140, "lesson": "L10", "jp": "あなたはどのくらいの頻度で図書館に行きますか。私は週に3回そこに行きます。", "en": "How often do you go to the library? I go there three times a week.", "acc": ["How often do you go to the library? I go there three times a week."]}, {"id": "r141", "idx": 141, "lesson": "L10", "jp": "クミはなぜ昨日、学校を休んだのですか。彼女は病気だったから休みました。", "en": "Why was Kumi absent from school yesterday? She was absent because she was sick.", "acc": ["Why was Kumi absent from school yesterday? She was absent because she was sick."]}, {"id": "r142", "idx": 142, "lesson": "L10", "jp": "あなたはなぜ犬が好きなのですか。犬はかわいいからです。", "en": "Why do you like dogs? Because they are cute.", "acc": ["Why do you like dogs? Because they are cute."]}, {"id": "r143", "idx": 143, "lesson": "L10", "jp": "明日は晴れるでしょう。", "en": "It will be sunny tomorrow.", "acc": ["It will be sunny tomorrow."]}, {"id": "r144", "idx": 144, "lesson": "L10", "jp": "午後には風が強くなるでしょう。", "en": "It'll be windy in the afternoon.", "acc": ["It'll be windy in the afternoon."]}, {"id": "r145", "idx": 145, "lesson": "L10", "jp": "私は今晩、ジョンに電話をします。", "en": "I will call John tonight.", "acc": ["I will call John tonight."]}, {"id": "r146", "idx": 146, "lesson": "L10", "jp": "私は明日、あなたを博物館に連れて行きます。", "en": "I'll take you to the museum tomorrow.", "acc": ["I'll take you to the museum tomorrow."]}, {"id": "r147", "idx": 147, "lesson": "L10", "jp": "私は明日、彼に会わないつもりです。", "en": "I will not [won't] see him tomorrow.", "acc": ["I will not see him tomorrow.", "I will won't see him tomorrow."]}, {"id": "r148", "idx": 148, "lesson": "L10", "jp": "私は今日の午後、おばを訪ねるつもりはありません。", "en": "I won't visit my aunt this afternoon.", "acc": ["I won't visit my aunt this afternoon."]}, {"id": "r149", "idx": 149, "lesson": "L10", "jp": "あなたは明日、時間が空いていますか。はい、空いています。／いいえ、空いていません。", "en": "Will you be free tomorrow? Yes, I will.／No, I won't [will not].", "acc": ["Will you be free tomorrow? Yes, I will.／No, I will not.", "Will you be free tomorrow? Yes, I will.／No, I won't."]}, {"id": "r150", "idx": 150, "lesson": "L10", "jp": "ジェーンはサッカー部に入るつもりですか。はい、そのつもりです。／いいえ、そのつもりはありません。", "en": "Will Jane join the soccer club? Yes, she will.／No, she won't.", "acc": ["Will Jane join the soccer club? Yes, she will.／No, she won't."]}, {"id": "r151", "idx": 151, "lesson": "L10", "jp": "あなたはこれらのオレンジを食べてもよいです。", "en": "You can eat these oranges.", "acc": ["You can eat these oranges."]}, {"id": "r152", "idx": 152, "lesson": "L10", "jp": "あなたのタブレットを使ってもいいですか。もちろん使えます。／すみませんが、使ってはいけません。", "en": "Can I use your tablet? Sure.／I'm sorry, but you can't.", "acc": ["Can I use your tablet? Sure.／I'm sorry, but you can't."]}, {"id": "r153", "idx": 153, "lesson": "L10", "jp": "この箱を私の部屋まで運んでくれますか。はい、もちろん運びます。／すみませんが、できません。", "en": "Can you carry this box to my room? Yes, of course.／I'm sorry, but I can't.", "acc": ["Can you carry this box to my room? Yes, of course.／I'm sorry, but I can't."]}, {"id": "r154", "idx": 154, "lesson": "L10", "jp": "この試験では辞書を使ってもよいです。", "en": "You may [can] use your dictionary for this exam.", "acc": ["You can use your dictionary for this exam.", "You may use your dictionary for this exam."]}, {"id": "r155", "idx": 155, "lesson": "L10", "jp": "あなたのノートを見てもいいですか。はい、もちろん見られます。／すみませんが、見てはいけません。", "en": "May [Can] I look at your notebook? Yes, certainly.／I'm sorry, but you can't.", "acc": ["Can I look at your notebook? Yes, certainly.／I'm sorry, but you can't.", "May I look at your notebook? Yes, certainly.／I'm sorry, but you can't."]}, {"id": "r156", "idx": 156, "lesson": "L10", "jp": "トムは今、忙しいかもしれません。", "en": "Tom may be busy now.", "acc": ["Tom may be busy now."]}, {"id": "r157", "idx": 157, "lesson": "L10", "jp": "ここでは靴を脱がなければなりません。", "en": "You must take off your shoes here.", "acc": ["You must take off your shoes here."]}, {"id": "r158", "idx": 158, "lesson": "L10", "jp": "彼女は有名な歌手に違いありません。", "en": "She must be a famous singer.", "acc": ["She must be a famous singer."]}, {"id": "r159", "idx": 159, "lesson": "L10", "jp": "私たちはこの部屋で大きな声で話してはいけません。", "en": "We must not speak loudly in this room.", "acc": ["We must not speak loudly in this room."]}, {"id": "r160", "idx": 160, "lesson": "L10", "jp": "あなたは食べすぎてはいけません。", "en": "You mustn't eat too much.", "acc": ["You mustn't eat too much."]}];
+var DONE_KEY = "ryu-reibun-done-v1", FAIL_KEY = "ryu-reibun-fails-v1",
+    ROUND_KEY = "ryu-reibun-round-v1", MODE_KEY = "ryu-reibun-mode-v1",
+    ORDER_KEY = "ryu-reibun-order-v1", LESSON_KEY = "ryu-reibun-lesson-v1";
+function loadJSON(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : {}; } catch(e){ return {}; } }
+function saveJSON(k, o){ try { localStorage.setItem(k, JSON.stringify(o)); } catch(e){} }
+var doneMap = loadJSON(DONE_KEY), failMap = loadJSON(FAIL_KEY), roundDone = loadJSON(ROUND_KEY);
+var mode = "type", orderMode = "fail", lesson = "all";
+try {
+  if (localStorage.getItem(MODE_KEY) === "oral") mode = "oral";
+  var o = localStorage.getItem(ORDER_KEY); if (o) orderMode = o;
+  var l = localStorage.getItem(LESSON_KEY); if (l) lesson = l;
+} catch(e){}
+var queue = [], pos = 0, answered = false, revealed = false;
+var statReal = 0, statTypeOk = 0, statOralOk = 0;
+function $(id){ return document.getElementById(id); }
+function showScreen(name){
+  ["home","quiz","done"].forEach(function(s){ $("screen-" + s).style.display = (s === name) ? "block" : "none"; });
+  window.scrollTo(0, 0);
+}
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function failsOf(it){ return failMap[it.id] || 0; }
+function orderItems(list){
+  if (orderMode === "shuffle") return shuffle(list);
+  if (orderMode === "print") return list.slice();
+  return list.slice().sort(function(a, b){ return (failsOf(b) - failsOf(a)) || (a.idx - b.idx); });
+}
+function poolByLesson(){
+  return ITEMS.filter(function(it){ return lesson === "all" || it.lesson === lesson; });
+}
+function speakText(t){
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = "en-US"; u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function renderHome(){
+  var dc = ITEMS.filter(function(it){ return doneMap[it.id]; }).length;
+  $("done-count").textContent = dc;
+  $("done-bar").style.width = (ITEMS.length ? (dc / ITEMS.length * 100) : 0) + "%";
+  var pool = poolByLesson();
+  var remain = pool.filter(function(it){ return !roundDone[it.id]; }).length;
+  $("start-all").textContent = "全問スタート（" + pool.length + "問）" + (remain > 0 && remain < pool.length ? "（一周の途中：残り" + remain + "問）" : "");
+  var weak = pool.filter(function(it){ return !doneMap[it.id]; }).length;
+  $("start-weak").textContent = "苦手だけ（まだ「できた」でない問題 " + weak + "問）";
+  $("start-weak").disabled = weak === 0;
+  document.querySelectorAll("#lesson-chips .chip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-lesson") === lesson);
+  });
+  document.querySelectorAll("#order-chips .chip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-order") === orderMode);
+  });
+  $("mode-type").classList.toggle("on", mode === "type");
+  $("mode-oral").classList.toggle("on", mode === "oral");
+}
+function startQuiz(list, label){
+  if (!list.length) return;
+  queue = list.map(function(it){ return { it: it, confirm: false }; });
+  pos = 0; statReal = 0; statTypeOk = 0; statOralOk = 0;
+  $("quiz-label").textContent = label;
+  showScreen("quiz");
+  renderQuestion();
+}
+function startAll(){
+  var pool = poolByLesson();
+  var remain = pool.filter(function(it){ return !roundDone[it.id]; });
+  if (!remain.length){
+    pool.forEach(function(it){ delete roundDone[it.id]; });
+    saveJSON(ROUND_KEY, roundDone);
+    remain = pool;
+  }
+  startQuiz(orderItems(remain), lesson === "all" ? "全問" : lesson);
+}
+function startWeak(){
+  startQuiz(orderItems(poolByLesson().filter(function(it){ return !doneMap[it.id]; })), "苦手だけ");
+}
+function cur(){ return queue[pos]; }
+function renderQuestion(){
+  answered = false; revealed = false;
+  var q = cur(), it = q.it;
+  $("q-count").textContent = (pos + 1) + " / " + queue.length + " 問";
+  $("q-label").textContent = (q.confirm ? "確認（記録には入りません）・" : "") + "例文集 " + it.lesson;
+  $("fail-badge").textContent = (!q.confirm && failsOf(it) > 0) ? "この文は今まで " + failsOf(it) + " 回できなかった" : "";
+  $("q-word").textContent = it.jp;
+  var r = $("result"); r.className = "result"; r.style.display = "none"; r.innerHTML = "";
+  $("type-controls").style.display = mode === "type" ? "block" : "none";
+  $("oral-controls").style.display = mode === "oral" ? "block" : "none";
+  $("oral-answer").style.display = "none";
+  $("btn-reveal").style.display = "block";
+  $("judge-row").style.display = "none";
+  $("btn-next").style.display = "none";
+  $("btn-skip").style.display = "block";
+  var inp = $("answer-input");
+  inp.value = ""; inp.disabled = false;
+  if (mode === "type") setTimeout(function(){ inp.focus(); }, 60);
+}
+function normalize(s){
+  return (s || "").toLowerCase().replace(/[.,!?;:"'’]/g, "").replace(/\s+/g, " ").trim();
+}
+function isCorrect(it, input){
+  var n = normalize(input);
+  if (!n) return false;
+  return it.acc.some(function(a){ return normalize(a) === n; });
+}
+function markRound(it){ roundDone[it.id] = true; saveJSON(ROUND_KEY, roundDone); }
+function insertConfirm(){ queue.splice(pos + 1, 0, { it: cur().it, confirm: true }); }
+function showResult(ok, it){
+  var r = $("result");
+  r.className = "result " + (ok ? "ok" : "ng");
+  r.style.display = "block";
+  r.innerHTML = "";
+  var head = document.createElement("div");
+  head.textContent = ok ? "⭕ 正解です" : "❌ まちがいがあります";
+  r.appendChild(head);
+  var f = document.createElement("div");
+  f.className = "full"; f.textContent = it.en;
+  r.appendChild(f);
+  var sb = document.createElement("button");
+  sb.className = "speak-btn"; sb.textContent = "🔊 文を聞く";
+  sb.addEventListener("click", function(){ speakText(it.en); });
+  r.appendChild(sb);
+  speakText(it.en);
+  $("btn-next").style.display = "block";
+  $("btn-skip").style.display = "none";
+}
+function checkAnswer(){
+  if (answered) return;
+  var q = cur(), it = q.it;
+  var ok = isCorrect(it, $("answer-input").value);
+  $("answer-input").disabled = true;
+  answered = true;
+  if (!q.confirm){
+    statReal++;
+    if (ok){ statTypeOk++; doneMap[it.id] = true; }
+    else {
+      delete doneMap[it.id];
+      failMap[it.id] = failsOf(it) + 1;
+      insertConfirm();
+    }
+    saveJSON(DONE_KEY, doneMap); saveJSON(FAIL_KEY, failMap);
+    markRound(it);
+  }
+  showResult(ok, it);
+}
+function dontKnow(){
+  if (answered) return;
+  var q = cur(), it = q.it;
+  $("answer-input").value = it.en;
+  $("answer-input").disabled = true;
+  answered = true;
+  if (!q.confirm){
+    statReal++;
+    delete doneMap[it.id];
+    failMap[it.id] = failsOf(it) + 1;
+    saveJSON(DONE_KEY, doneMap); saveJSON(FAIL_KEY, failMap);
+    markRound(it);
+    insertConfirm();
+  }
+  showResult(false, it);
+}
+function revealOral(){
+  if (revealed) return;
+  revealed = true;
+  var it = cur().it;
+  var oa = $("oral-answer");
+  oa.textContent = it.en;
+  oa.style.display = "block";
+  speakText(it.en);
+  $("btn-reveal").style.display = "none";
+  $("judge-row").style.display = "flex";
+  $("btn-skip").style.display = "none";
+}
+function judgeOral(ok){
+  var q = cur(), it = q.it;
+  if (!q.confirm){
+    statReal++;
+    if (ok){ statOralOk++; }
+    else {
+      failMap[it.id] = failsOf(it) + 1;
+      saveJSON(FAIL_KEY, failMap);
+      insertConfirm();
+    }
+    markRound(it);
+  } else if (!ok){
+    insertConfirm();
+  }
+  nextQuestion();
+}
+function nextQuestion(){
+  pos++;
+  if (pos >= queue.length){ finishRound(); return; }
+  renderQuestion();
+}
+function finishRound(){
+  var msg = "おつかれさま！ " + statReal + " 問やりました。";
+  if (mode === "type") msg += "タイピングで正解は " + statTypeOk + " 問。";
+  else msg += "口頭で「できた」は " + statOralOk + " 問（「できた」の記録はタイピングで正解したときだけ付きます）。";
+  $("done-msg").textContent = msg;
+  showScreen("done");
+  renderHome();
+}
+document.addEventListener("DOMContentLoaded", function(){
+  document.querySelectorAll("#lesson-chips .chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      lesson = c.getAttribute("data-lesson");
+      try { localStorage.setItem(LESSON_KEY, lesson); } catch(e){}
+      renderHome();
+    });
+  });
+  document.querySelectorAll("#order-chips .chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      orderMode = c.getAttribute("data-order");
+      try { localStorage.setItem(ORDER_KEY, orderMode); } catch(e){}
+      renderHome();
+    });
+  });
+  $("mode-type").addEventListener("click", function(){ mode = "type"; try { localStorage.setItem(MODE_KEY, mode); } catch(e){} renderHome(); });
+  $("mode-oral").addEventListener("click", function(){ mode = "oral"; try { localStorage.setItem(MODE_KEY, mode); } catch(e){} renderHome(); });
+  $("start-all").addEventListener("click", startAll);
+  $("start-weak").addEventListener("click", startWeak);
+  $("btn-check").addEventListener("click", checkAnswer);
+  $("btn-dontknow").addEventListener("click", dontKnow);
+  $("btn-reveal").addEventListener("click", revealOral);
+  $("btn-judge-ok").addEventListener("click", function(){ judgeOral(true); });
+  $("btn-judge-ng").addEventListener("click", function(){ judgeOral(false); });
+  $("btn-next").addEventListener("click", nextQuestion);
+  $("btn-skip").addEventListener("click", nextQuestion);
+  $("answer-input").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); if (!answered) checkAnswer(); else nextQuestion(); }
+  });
+  document.querySelectorAll(".btn-top").forEach(function(b){
+    b.addEventListener("click", function(){ showScreen("home"); renderHome(); });
+  });
+  renderHome();
+  showScreen("home");
+});
+</script>
+</body>
+</html>
