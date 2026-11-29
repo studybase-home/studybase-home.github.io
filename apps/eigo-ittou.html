@@ -1,623 +1,420 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#0f6b5c" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="一問一答" />
-<link rel="apple-touch-icon" href="../icon-180.png" />
-<link rel="icon" href="../icon-180.png" />
-<title>NT L9｜英作文・英単語 一問一答</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NT L9 一問一答</title>
 <style>
   :root {
-    --bg: #f4f1ea;
-    --surface: #ffffff;
-    --surface-2: #ece7db;
-    --ink: #1c2420;
-    --ink-soft: #5a655f;
-    --line: #d8d2c4;
-    --accent: #0f6b5c;
-    --accent-ink: #ffffff;
-    --accent-soft: #dcebe6;
-    --good: #1e7d32;
-    --good-bg: #e2f0e3;
-    --bad: #b3261e;
-    --bad-bg: #f9e3e1;
-    --shadow: 0 2px 10px rgba(28, 36, 32, 0.08);
+    --ink: #1f2430; --ink-soft: #5b6472; --accent: #2563eb; --accent-soft: #e8effd;
+    --ok: #15803d; --ok-bg: #e7f6ec; --ng: #dc2626; --ng-bg: #fdecec;
+    --card: #ffffff; --line: #e3e7ee; --gold: #d97706;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #171b19;
-      --surface: #222825;
-      --surface-2: #2c332f;
-      --ink: #eef1ee;
-      --ink-soft: #a7b3ab;
-      --line: #3a423d;
-      --accent: #3aa88f;
-      --accent-ink: #0d1512;
-      --accent-soft: #24382f;
-      --good: #7fc98a;
-      --good-bg: #24382a;
-      --bad: #f0938c;
-      --bad-bg: #3d2725;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
-    line-height: 1.6;
-  }
-  button { font-family: inherit; cursor: pointer; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 56px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: #f4f6fa; color: var(--ink); padding: max(14px, env(safe-area-inset-top)) 14px 40px; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  a.back { color: var(--accent); text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+  h1 { font-size: 1.7rem; margin: 8px 0 2px; }
+  .subtitle { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 18px; margin: 12px 0; box-shadow: 0 1px 3px rgba(20,30,60,.05); }
+  .master-box { text-align: center; }
+  .master-num { font-size: 1.5rem; font-weight: 800; }
+  .master-num .gold { color: var(--gold); }
+  .bar { height: 12px; background: var(--accent-soft); border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+  .bar > div { height: 100%; background: var(--gold); border-radius: 999px; transition: width .3s; }
+  .note { color: var(--ink-soft); font-size: 0.85rem; text-align: center; margin: 8px 0 0; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+    font-size: 1.05rem; font-weight: 700; min-height: 52px; padding: 10px 16px; width: 100%; }
+  .start-btn { background: var(--accent); color: #fff; margin: 6px 0; }
+  .wide-btn { background: var(--accent-soft); color: var(--accent); margin: 6px 0; }
+  .ghost-btn { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); margin: 6px 0; font-weight: 600; }
+  .ghost-btn.dontknow { color: #c0392b; border-color: #e5b4ae; }
+  .mode-toggle { display: flex; gap: 8px; margin: 0 0 12px; }
+  .mode-toggle button { flex: 1; padding: 12px 6px; border-radius: 12px; border: 2px solid var(--line);
+    background: #fff; font-size: 1rem; font-weight: 800; color: var(--ink-soft); min-height: 48px; width: auto; }
+  .mode-toggle button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg-label { font-size: 0.85rem; color: var(--ink-soft); font-weight: 700; margin: 14px 0 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { width: auto; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line);
+    background: #fff; font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .quiz-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-soft); font-size: 0.9rem; margin: 6px 2px; }
+  .top-btn { width: auto; min-height: 44px; padding: 8px 14px; font-size: 0.9rem; background: #fff; border: 1px solid var(--line); color: var(--ink-soft); }
+  .q-label { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 4px; }
+  .fail-badge { color: var(--ng); font-size: 0.85rem; font-weight: 700; margin: 2px 0 0; min-height: 1.2em; }
+  .q-jp { font-size: 1.25rem; font-weight: 700; margin: 4px 0 10px; line-height: 1.5; }
+  .sentence { font-size: 1.3rem; line-height: 2.1; font-weight: 600; }
+  .sentence input { font-family: inherit; font-size: 1.2rem; font-weight: 700; color: var(--ink);
+    border: none; border-bottom: 3px solid var(--accent); background: #eef3fe; border-radius: 6px 6px 0 0;
+    padding: 2px 6px; margin: 0 2px; text-align: center; }
+  .sentence input:focus { outline: none; background: #dbe7fd; }
+  .sentence input.ok { border-bottom-color: var(--ok); background: var(--ok-bg); }
+  .sentence input.ng { border-bottom-color: var(--ng); background: var(--ng-bg); }
+  .blank-slot { display: inline-block; border-bottom: 3px solid var(--accent); color: var(--accent);
+    font-weight: 800; padding: 0 4px; margin: 0 2px; min-width: 3em; text-align: center; }
+  .result { border-radius: 12px; padding: 14px; margin: 12px 0; font-weight: 700; display: none; }
+  .result.ok { background: var(--ok-bg); color: var(--ok); display: block; }
+  .result.ng { background: var(--ng-bg); color: var(--ng); display: block; }
+  .result .full { color: var(--ink); font-size: 1.15rem; margin-top: 6px; }
+  .judge-row { display: flex; gap: 10px; margin-top: 12px; }
+  .judge-row button { flex: 1; min-height: 56px; font-size: 1.15rem; font-weight: 800; }
+  .ok-btn { background: #15803d; color: #fff; }
+  .ng-btn { background: #dc2626; color: #fff; }
+  .speak-btn { background: #fff; border: 2px solid var(--accent); color: var(--accent); border-radius: 999px;
+    width: auto; min-height: 48px; padding: 8px 20px; font-size: 1rem; display: block; margin: 12px auto 2px; }
+  .done-box { text-align: center; }
+  .done-box h2 { margin: 4px 0 8px; }
 
-  .back { color: var(--accent); text-decoration: none; font-size: 1rem; font-weight: 700; }
-  h1 { font-size: 1.6rem; margin: 10px 0 2px; }
-  .sub { margin: 0 0 18px; color: var(--ink-soft); font-size: 0.92rem; }
+  .q-word { font-size: 1.6rem; font-weight: 800; margin: 4px 0 6px; line-height: 1.5; }
+  input.answer { width: 100%; font-size: 1.4rem; font-weight: 700; padding: 12px 14px; margin: 14px 0 10px;
+    border: 2px solid var(--line); border-radius: 12px; font-family: inherit; color: var(--ink); }
+  input.answer:focus { border-color: var(--accent); outline: none; }
+  .oral-answer { font-size: 1.8rem; font-weight: 800; text-align: center; margin: 14px 0 4px; }
+  .group-btn { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line);
+    color: var(--ink); margin: 6px 0; text-align: left; font-weight: 600; min-height: 48px; width: 100%;
+    border-radius: 12px; font-size: 1.05rem; padding: 10px 16px; cursor: pointer; font-family: inherit; }
+  .group-btn .cnt { margin-left: auto; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+  .group-btn:disabled { opacity: .45; }
+  .summary-link { display: block; text-align: center; text-decoration: none; margin: 10px 0 6px;
+    background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff;
+    border-radius: 14px; padding: 14px 16px; box-shadow: 0 3px 8px rgba(249,115,22,.35); }
+  .summary-link .big { display: block; font-size: 1.2rem; font-weight: 800; }
+  .summary-link .small { display: block; font-size: 0.82rem; font-weight: 600; opacity: .92; margin-top: 2px; }
+  .word-note { text-align: center; color: var(--ink-soft); font-size: 0.9rem; margin: 2px 0 0; }
 
-  /* 進み具合 */
-  .progress-box {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-    padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 14px;
-  }
-  .progress-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 1rem; margin-bottom: 8px; }
-  .progress-row .num { font-weight: 700; font-size: 1.1rem; }
-  .bar { height: 12px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s; }
-  .progress-note { margin: 8px 0 0; color: var(--ink-soft); font-size: 0.9rem; }
-
-  /* セット切替タブ */
-  .tabs { display: flex; gap: 6px; background: var(--surface-2); border-radius: 12px; padding: 5px; margin-bottom: 14px; }
-  .tab {
-    flex: 1; border: none; border-radius: 9px; background: transparent;
-    color: var(--ink-soft); font-size: 1.05rem; font-weight: 700; padding: 8px 6px; min-height: 46px;
-  }
-  .tab .tab-count { display: block; font-size: 0.78rem; font-weight: 600; opacity: 0.85; }
-  .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-
-  /* モード選択 */
-  .mode-box { display: flex; gap: 10px; margin-bottom: 18px; }
-  .mode-btn {
-    flex: 1; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
-    border-radius: 14px; padding: 10px 8px; font-size: 1.0rem; font-weight: 700; min-height: 50px;
-  }
-  .mode-btn .cnt { display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-soft); }
-  .mode-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-  .mode-btn:disabled { opacity: 0.45; }
-
-  .start-btn {
-    width: 100%; border: none; border-radius: 16px; background: var(--accent); color: var(--accent-ink);
-    font-size: 1.18rem; font-weight: 700; padding: 13px; min-height: 56px; box-shadow: var(--shadow);
-  }
-  .start-btn:disabled { opacity: 0.45; }
-  .note { color: var(--ink-soft); font-size: 0.92rem; margin-top: 12px; }
-
-  /* クイズ */
-  .quiz-head { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 0.95rem; margin-bottom: 10px; }
-  .card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-    padding: 18px 16px; box-shadow: var(--shadow); margin-bottom: 14px; min-height: 160px;
-  }
-  .chip {
-    display: inline-block; background: var(--accent-soft); color: var(--ink);
-    border-radius: 999px; padding: 3px 12px; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px;
-  }
-  .q-text { font-size: 1.5rem; font-weight: 700; margin: 0; line-height: 1.55; }
-  .q-hint { color: var(--ink-soft); font-size: 0.95rem; margin: 10px 0 0; }
-  .a-area { border-top: 2px dashed var(--line); margin-top: 20px; padding-top: 18px; }
-  .a-text { font-size: 1.4rem; font-weight: 700; margin: 0; line-height: 1.55; color: var(--accent); }
-  .a-note { color: var(--ink-soft); font-size: 0.92rem; margin: 10px 0 0; }
-
-  .speak-btn {
-    margin-top: 14px; border: 2px solid var(--accent); background: #fff; color: var(--accent);
-    border-radius: 999px; font-size: 1rem; font-weight: 700; padding: 8px 18px; min-height: 44px;
-  }
-  .dontknow-btn {
-    width: 100%; border: 2px solid #e0655a; background: var(--surface); color: #c0392b;
-    border-radius: 16px; font-size: 1.05rem; font-weight: 700; padding: 12px; min-height: 54px; margin-top: 10px;
-  }
-  .fail-badge {
-    margin: 8px 0 0; padding: 6px 12px; border-radius: 10px;
-    background: var(--bad-bg); color: var(--bad); font-weight: 700; font-size: 0.95rem;
-  }
-  .back-top-btn {
-    width: 100%; border: 2px solid var(--line); background: var(--surface); color: var(--ink-soft);
-    border-radius: 16px; font-size: 1rem; font-weight: 700; padding: 12px; min-height: 50px; margin-top: 14px;
-  }
-  .show-a-btn {
-    width: 100%; border: 2px solid var(--accent); background: var(--surface); color: var(--accent);
-    border-radius: 16px; font-size: 1.1rem; font-weight: 700; padding: 12px; min-height: 54px;
-  }
-  .judge-row { display: flex; gap: 10px; }
-  .judge-row button { flex: 1; border: none; border-radius: 16px; font-size: 1.1rem; font-weight: 700; padding: 12px 8px; min-height: 54px; }
-  .ok-btn { background: var(--good-bg); color: var(--good); }
-  .ng-btn { background: var(--bad-bg); color: var(--bad); }
-
-  /* 結果 */
-  .done-box { text-align: center; padding-top: 24px; }
-  .done-box h2 { font-size: 1.5rem; margin: 0 0 8px; }
-  .done-box p { font-size: 1.05rem; margin: 0 0 24px; }
-  .done-box button { margin-bottom: 10px; }
-  .wide-btn {
-    width: 100%; border: 2px solid var(--line); background: var(--surface); color: var(--ink);
-    border-radius: 16px; font-size: 1.05rem; font-weight: 700; padding: 12px; min-height: 52px;
-  }
-  .wide-btn:disabled { opacity: 0.45; }
-  .ghost-btn {
-    width: 100%; border: none; background: transparent; color: var(--ink-soft);
-    font-size: 1rem; font-weight: 700; padding: 10px; min-height: 46px;
-  }
+  .oral-answer { font-size: 1.35rem; font-weight: 800; margin: 14px 0 4px; line-height: 1.6; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <a class="back" href="../index.html">‹ RYU学習ポータルに戻る</a>
+  <h1>NT L9 一問一答</h1>
+  <p class="subtitle">英作文・英単語 一問一答（英文16問・単語29語）</p>
 
-  <a class="back" href="../index.html">‹ 学習ハブに戻る</a>
-  <h1>NT L9</h1>
-  <p class="sub">英作文・英単語 一問一答（英文16問・単語29語）</p>
-
-  <!-- ===== トップ画面 ===== -->
   <div id="screen-home">
-    <div class="progress-box">
-      <div class="progress-row"><span>進み具合</span><span class="num" id="progress-text">全45問中 できた 0問</span></div>
-      <div class="bar"><div class="bar-fill" id="progress-bar" style="width:0%"></div></div>
-      <p class="progress-note" id="progress-note"></p>
+    <div class="mode-toggle">
+      <button id="mode-type">✍️ タイピング</button>
+      <button id="mode-oral">🗣 口頭で答える</button>
     </div>
-
-    <div class="tabs" role="tablist" aria-label="問題の種類">
-      <button class="tab" id="tab-sent" role="tab" aria-selected="true">英文<span class="tab-count">全16問</span></button>
-      <button class="tab" id="tab-word" role="tab" aria-selected="false">単語<span class="tab-count">全29語</span></button>
+    <div class="card master-box">
+      <div class="master-num">できた <span class="gold" id="done-count">0</span> / 45 問</div>
+      <div class="bar"><div id="done-bar" style="width:0%"></div></div>
+      <p class="note">「できた」は、タイピングで正解したときだけ付きます。口頭で「できた」でも付きません。口頭で「できなかった」ときは、間違えた回数に数えます。今までの記録は引き継いでいます。</p>
     </div>
-
-    <div class="mode-box">
-      <button class="mode-btn" id="mode-all" aria-pressed="true">全部の問題</button>
-      <button class="mode-btn" id="mode-retry" aria-pressed="false">バツのままの問題だけ<span class="cnt" id="retry-count"></span></button>
+    <p class="seg-label">種類</p>
+    <div class="chip-row" id="cat-chips">
+      <button class="chip" data-cat="all">全部</button>
+      <button class="chip" data-cat="sent">英文</button>
+      <button class="chip" data-cat="word">単語</button>
     </div>
-    <div class="mode-box">
-      <button class="mode-btn" id="mode-ever" aria-pressed="false">1回でもバツになった問題（最後の確認）<span class="cnt" id="ever-count"></span></button>
+    <p class="seg-label">出題の順番</p>
+    <div class="chip-row" id="order-chips">
+      <button class="chip" data-order="fail">間違いが多い順</button>
+      <button class="chip" data-order="shuffle">シャッフル</button>
+      <button class="chip" data-order="print">プリントの順番</button>
     </div>
-
-    <p class="note" style="margin: 12px 0 6px;">出題の順番</p>
-    <div class="mode-box">
-      <button class="mode-btn" id="order-shuffle" aria-pressed="true">シャッフル</button>
-      <button class="mode-btn" id="order-seq" aria-pressed="false">ノートの順番</button>
-    </div>
-
-    <button class="start-btn" id="start-btn">スタート</button>
-    <p class="note" id="home-note"></p>
-    <p class="note">記録はこのブラウザの中だけに保存されます。</p>
+    <div style="height:10px"></div>
+    <button class="start-btn" id="start-all">全問スタート</button>
+    <button class="wide-btn" id="start-weak">苦手だけ</button>
   </div>
 
-  <!-- ===== クイズ画面 ===== -->
-  <div id="screen-quiz" hidden>
-    <div class="quiz-head"><span id="quiz-pos"></span><span id="quiz-set"></span></div>
-    <p class="fail-badge" id="fail-badge" hidden></p>
+  <div id="screen-quiz" style="display:none">
+    <div class="quiz-head">
+      <span id="quiz-label"></span><span id="q-count"></span>
+      <button class="top-btn btn-top">トップに戻る</button>
+    </div>
     <div class="card">
-      <span class="chip" id="q-chip" hidden></span>
-      <p class="q-text" id="q-text"></p>
-      <p class="q-hint" id="q-hint" hidden></p>
-      <div class="a-area" id="a-area" hidden>
-        <p class="a-text" id="a-text"></p>
-        <p class="a-note" id="a-note" hidden></p>
+      <p class="q-label" id="q-label"></p>
+      <p class="fail-badge" id="fail-badge"></p>
+      <p class="q-word" id="q-word" style="font-size:1.3rem"></p>
+      <div id="type-controls">
+        <textarea class="answer" id="answer-input" rows="3" autocomplete="off" autocapitalize="off" placeholder="英語を入力" style="width:100%;font-size:1.25rem;font-weight:700;padding:12px 14px;margin:14px 0 10px;border:2px solid var(--line);border-radius:12px;font-family:inherit;color:var(--ink);resize:vertical"></textarea>
+        <button class="start-btn" id="btn-check">答え合わせ</button>
+        <button class="ghost-btn dontknow" id="btn-dontknow">わからない</button>
       </div>
-      <button class="speak-btn" id="speak-btn" hidden>🔊 発音</button>
-    </div>
-    <button class="show-a-btn" id="show-a-btn">答えを見る</button>
-    <button class="dontknow-btn" id="dontknow-btn">わからない</button>
-    <div class="judge-row" id="judge-row" hidden>
-      <button class="ok-btn" id="ok-btn">⭕ できた</button>
-      <button class="ng-btn" id="ng-btn">✖ できなかった</button>
-    </div>
-    <button class="show-a-btn" id="next-btn" hidden>つぎへ →</button>
-    <button class="back-top-btn" id="back-top-btn">トップに戻る</button>
-    <button class="ghost-btn" id="skip-btn" style="margin-top:10px;">記録しないで次へ →</button>
-  </div>
-
-  <!-- ===== 結果画面 ===== -->
-  <div id="screen-done" hidden>
-    <div class="done-box">
-      <h2>おつかれさま！</h2>
-      <p id="done-summary"></p>
-      <button class="start-btn" id="again-btn">もう一度（同じ設定）</button>
-      <button class="wide-btn" id="done-retry-btn">できなかった問題だけやる</button>
-      <button class="ghost-btn" id="done-home-btn">トップに戻る</button>
+      <div id="oral-controls" style="display:none">
+        <div class="oral-answer" id="oral-answer" style="display:none"></div>
+        <button class="start-btn" id="btn-reveal">答えを見る</button>
+        <div class="judge-row" id="judge-row" style="display:none">
+          <button class="ok-btn" id="btn-judge-ok">できた</button>
+          <button class="ng-btn" id="btn-judge-ng">できなかった</button>
+        </div>
+      </div>
+      <div class="result" id="result"></div>
+      <button class="start-btn" id="btn-next" style="display:none">次の問題へ</button>
+      <button class="ghost-btn" id="btn-skip">スキップ</button>
     </div>
   </div>
 
+  <div id="screen-done" style="display:none">
+    <div class="card done-box">
+      <h2>🎉 一周おわり</h2>
+      <p id="done-msg"></p>
+      <button class="start-btn btn-top">トップに戻る</button>
+    </div>
+  </div>
 </div>
-
 <script>
-  /* ===== 問題データ（既存アプリ「英作文 一問一答（NT L9 英文＋単語）」から移行） ===== */
-  var SENTENCES = [
-    { q: ["私は昨日、病気でした。"], a: ["I was sick yesterday."] },
-    { q: ["私たちは2年前、ニューヨークにいました。"], a: ["We were in New York two years ago."] },
-    { q: ["ケンジは昨日、家にいませんでした。"], a: ["Kenji wasn't at home yesterday."] },
-    { q: ["あなたは昨晩、忙しかったのですか。", "はい、忙しかったです。／いいえ、忙しくありませんでした。"],
-      a: ["Were you busy last night?", "Yes, I was. / No, I wasn't."] },
-    { q: ["彼はその時どこにいましたか。", "図書館にいました。"],
-      a: ["Where was he at that time?", "He was in the library."] },
-    { q: ["私たちはその時、野球をしていました。"], a: ["We were playing baseball then."] },
-    { q: ["彼はその時、公園で走っていませんでした。"], a: ["He wasn't running in the park at that time."] },
-    { q: ["ヒロコはその時、テレビを見ていましたか。", "はい、見ていました。／いいえ、見ていませんでした。"],
-      a: ["Was Hiroko watching TV then?", "Yes, she was. / No, she wasn't."] },
-    { q: ["あなたはその時、何をしていましたか。", "本を読んでいました。"],
-      a: ["What were you doing then?", "I was reading a book."] },
-    { q: ["今日は何月何日ですか。", "9月13日です。"],
-      a: ["What is the date today?", "It's September 13."] },
-    { q: ["今日は何曜日ですか。", "木曜日です。"],
-      a: ["What day is it today?", "It's Thursday."] },
-    { q: ["今何時ですか。", "9時です。"],
-      a: ["What time is it now?", "It's nine o'clock."] },
-    { q: ["今日の天気はどうですか。", "晴れです。"],
-      a: ["How's the weather today?", "It's sunny."] },
-    { q: ["今年の夏はとても暑いです。"], a: ["It is very hot this summer."] },
-    { q: ["部屋の中は暗かったです。"], a: ["It was dark in the room."] },
-    { q: ["ここから大阪駅までどのくらいですか。", "約1キロです。"],
-      a: ["How far is it from here to Osaka Station?", "It's about one kilometer."] }
-  ];
-
-  var WORD_CATS = ["① 動詞（表現含む）", "② 名詞（表現含む）", "③ 形容詞（表現含む）", "④ 副詞（表現含む）"];
-  var WORDS = [
-    { q: ["終わる"], a: ["end"], cat: 0 },
-    { q: ["雪が降る"], a: ["snow"], cat: 0 },
-    { q: ["キャッチボールをする"], a: ["play catch"], cat: 0 },
-    { q: ["犬を散歩させる"], a: ["walk a dog"], cat: 0 },
-    { q: ["日付"], a: ["date"], cat: 1 },
-    { q: ["体育館／ジム"], a: ["gym"], cat: 1 },
-    { q: ["郵便局"], a: ["post office"], cat: 1 },
-    { q: ["駅"], a: ["station"], cat: 1 },
-    { q: ["天気"], a: ["weather"], cat: 1 },
-    { q: ["徒歩5分"], a: ["five minutes' walk"], cat: 1, note: "minutes' のアポストロフィーの位置に注意（1分なら one minute's walk）" },
-    { q: ["曇った"], a: ["cloudy"], cat: 2 },
-    { q: ["暗い"], a: ["dark"], cat: 2 },
-    { q: ["空腹な"], a: ["hungry"], cat: 2 },
-    { q: ["雨降りの"], a: ["rainy"], cat: 2 },
-    { q: ["病気の／具合が悪い"], a: ["sick"], cat: 2 },
-    { q: ["病気で寝ている"], a: ["sick in bed"], cat: 2 },
-    { q: ["雪の降る／雪が積もった"], a: ["snowy"], cat: 2 },
-    { q: ["のどが渇いた"], a: ["thirsty"], cat: 2 },
-    { q: ["疲れた"], a: ["tired"], cat: 2 },
-    { q: ["風の強い"], a: ["windy"], cat: 2 },
-    { q: ["〜に腹を立てている"], a: ["angry at 〜"], cat: 2 },
-    { q: ["遠い"], a: ["far"], cat: 3 },
-    { q: ["外で／外に"], a: ["outside"], cat: 3 },
-    { q: ["そのとき"], a: ["then"], cat: 3, hint: "副詞 ・ 1語" },
-    { q: ["そのとき"], a: ["at that time"], cat: 3, hint: "副詞 ・ 3語の表現" },
-    { q: ["学校にいる／学校で"], a: ["at school"], cat: 3 },
-    { q: ["家にいる／家で"], a: ["at home"], cat: 3 },
-    { q: ["午前10時"], a: ["10 a.m."], cat: 3, note: "10 am も可" },
-    { q: ["午後10時"], a: ["10 p.m."], cat: 3, note: "10 pm も可" }
-  ];
-
-  /* 各問題に安定したIDを付ける（記録の保存キー） */
-  SENTENCES.forEach(function (it, i) { it.id = "s" + (i + 1); });
-  WORDS.forEach(function (it, i) { it.id = "w" + (i + 1); });
-
-  var SETS = {
-    sent: { label: "英文", items: SENTENCES },
-    word: { label: "単語", items: WORDS }
-  };
-  var ALL_ITEMS = SENTENCES.concat(WORDS);
-
-  /* ===== 記録（localStorage：このブラウザの中だけ） ===== */
-  var STORE_KEY = "ryunosuke.eigo-ittou.records.v1";
-  function loadRecords() {
-    try {
-      var raw = localStorage.getItem(STORE_KEY);
-      var obj = raw ? JSON.parse(raw) : {};
-      return (obj && typeof obj === "object") ? obj : {};
-    } catch (e) { return {}; }
-  }
-  function saveRecords() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(records)); } catch (e) {}
-  }
-  var records = loadRecords(); /* id -> true（できた） / false（できなかった） */
-
-  var ROUND_KEY = STORE_KEY.replace("records", "round");
-  function loadRound() {
-    try {
-      var raw = localStorage.getItem(ROUND_KEY);
-      var obj = raw ? JSON.parse(raw) : {};
-      return (obj && typeof obj === "object") ? obj : {};
-    } catch (e) { return {}; }
-  }
-  function saveRound() {
-    try { localStorage.setItem(ROUND_KEY, JSON.stringify(roundDone)); } catch (e) {}
-  }
-  var roundDone = loadRound(); /* 「全部の問題」で一周した分の記録 */
-
-  var FAIL_KEY = STORE_KEY.replace("records", "failcounts");
-  function loadFails() {
-    try {
-      var raw = localStorage.getItem(FAIL_KEY);
-      if (raw) { var parsed = JSON.parse(raw); if (parsed && typeof parsed === "object") return parsed; }
-    } catch (e) {}
-    return {};
-  }
-  var failCounts = loadFails(); /* id -> できなかった回数（累計） */
-  function saveFails() {
-    try { localStorage.setItem(FAIL_KEY, JSON.stringify(failCounts)); } catch (e) {}
-  }
-  function addFail(id) { failCounts[id] = (failCounts[id] || 0) + 1; saveFails(); }
-  /* カウントを始める前にバツだった問題は、1回として数える */
-  ALL_ITEMS.forEach(function (it) {
-    if (records[it.id] === false && !failCounts[it.id]) failCounts[it.id] = 1;
+var ITEMS = [{"id": "s1", "idx": 0, "cat": "sent", "jp": "私は昨日、病気でした。", "en": "I was sick yesterday.", "acc": ["I was sick yesterday."], "note": ""}, {"id": "s2", "idx": 1, "cat": "sent", "jp": "私たちは2年前、ニューヨークにいました。", "en": "We were in New York two years ago.", "acc": ["We were in New York two years ago."], "note": ""}, {"id": "s3", "idx": 2, "cat": "sent", "jp": "ケンジは昨日、家にいませんでした。", "en": "Kenji wasn't at home yesterday.", "acc": ["Kenji wasn't at home yesterday."], "note": ""}, {"id": "s4", "idx": 3, "cat": "sent", "jp": "あなたは昨晩、忙しかったのですか。", "en": "Were you busy last night?", "acc": ["Were you busy last night?", "Yes, I was. / No, I wasn't."], "note": ""}, {"id": "s5", "idx": 4, "cat": "sent", "jp": "彼はその時どこにいましたか。", "en": "Where was he at that time?", "acc": ["Where was he at that time?", "He was in the library."], "note": ""}, {"id": "s6", "idx": 5, "cat": "sent", "jp": "私たちはその時、野球をしていました。", "en": "We were playing baseball then.", "acc": ["We were playing baseball then."], "note": ""}, {"id": "s7", "idx": 6, "cat": "sent", "jp": "彼はその時、公園で走っていませんでした。", "en": "He wasn't running in the park at that time.", "acc": ["He wasn't running in the park at that time."], "note": ""}, {"id": "s8", "idx": 7, "cat": "sent", "jp": "ヒロコはその時、テレビを見ていましたか。", "en": "Was Hiroko watching TV then?", "acc": ["Was Hiroko watching TV then?", "Yes, she was. / No, she wasn't."], "note": ""}, {"id": "s9", "idx": 8, "cat": "sent", "jp": "あなたはその時、何をしていましたか。", "en": "What were you doing then?", "acc": ["What were you doing then?", "I was reading a book."], "note": ""}, {"id": "s10", "idx": 9, "cat": "sent", "jp": "今日は何月何日ですか。", "en": "What is the date today?", "acc": ["What is the date today?", "It's September 13."], "note": ""}, {"id": "s11", "idx": 10, "cat": "sent", "jp": "今日は何曜日ですか。", "en": "What day is it today?", "acc": ["What day is it today?", "It's Thursday."], "note": ""}, {"id": "s12", "idx": 11, "cat": "sent", "jp": "今何時ですか。", "en": "What time is it now?", "acc": ["What time is it now?", "It's nine o'clock."], "note": ""}, {"id": "s13", "idx": 12, "cat": "sent", "jp": "今日の天気はどうですか。", "en": "How's the weather today?", "acc": ["How's the weather today?", "It's sunny."], "note": ""}, {"id": "s14", "idx": 13, "cat": "sent", "jp": "今年の夏はとても暑いです。", "en": "It is very hot this summer.", "acc": ["It is very hot this summer."], "note": ""}, {"id": "s15", "idx": 14, "cat": "sent", "jp": "部屋の中は暗かったです。", "en": "It was dark in the room.", "acc": ["It was dark in the room."], "note": ""}, {"id": "s16", "idx": 15, "cat": "sent", "jp": "ここから大阪駅までどのくらいですか。", "en": "How far is it from here to Osaka Station?", "acc": ["How far is it from here to Osaka Station?", "It's about one kilometer."], "note": ""}, {"id": "w1", "idx": 16, "cat": "word", "jp": "終わる", "en": "end", "acc": ["end"], "note": ""}, {"id": "w2", "idx": 17, "cat": "word", "jp": "雪が降る", "en": "snow", "acc": ["snow"], "note": ""}, {"id": "w3", "idx": 18, "cat": "word", "jp": "キャッチボールをする", "en": "play catch", "acc": ["play catch"], "note": ""}, {"id": "w4", "idx": 19, "cat": "word", "jp": "犬を散歩させる", "en": "walk a dog", "acc": ["walk a dog"], "note": ""}, {"id": "w5", "idx": 20, "cat": "word", "jp": "日付", "en": "date", "acc": ["date"], "note": ""}, {"id": "w6", "idx": 21, "cat": "word", "jp": "体育館／ジム", "en": "gym", "acc": ["gym"], "note": ""}, {"id": "w7", "idx": 22, "cat": "word", "jp": "郵便局", "en": "post office", "acc": ["post office"], "note": ""}, {"id": "w8", "idx": 23, "cat": "word", "jp": "駅", "en": "station", "acc": ["station"], "note": ""}, {"id": "w9", "idx": 24, "cat": "word", "jp": "天気", "en": "weather", "acc": ["weather"], "note": ""}, {"id": "w10", "idx": 25, "cat": "word", "jp": "徒歩5分", "en": "five minutes' walk", "acc": ["five minutes' walk"], "note": "minutes' のアポストロフィーの位置に注意（1分なら one minute's walk）"}, {"id": "w11", "idx": 26, "cat": "word", "jp": "曇った", "en": "cloudy", "acc": ["cloudy"], "note": ""}, {"id": "w12", "idx": 27, "cat": "word", "jp": "暗い", "en": "dark", "acc": ["dark"], "note": ""}, {"id": "w13", "idx": 28, "cat": "word", "jp": "空腹な", "en": "hungry", "acc": ["hungry"], "note": ""}, {"id": "w14", "idx": 29, "cat": "word", "jp": "雨降りの", "en": "rainy", "acc": ["rainy"], "note": ""}, {"id": "w15", "idx": 30, "cat": "word", "jp": "病気の／具合が悪い", "en": "sick", "acc": ["sick"], "note": ""}, {"id": "w16", "idx": 31, "cat": "word", "jp": "病気で寝ている", "en": "sick in bed", "acc": ["sick in bed"], "note": ""}, {"id": "w17", "idx": 32, "cat": "word", "jp": "雪の降る／雪が積もった", "en": "snowy", "acc": ["snowy"], "note": ""}, {"id": "w18", "idx": 33, "cat": "word", "jp": "のどが渇いた", "en": "thirsty", "acc": ["thirsty"], "note": ""}, {"id": "w19", "idx": 34, "cat": "word", "jp": "疲れた", "en": "tired", "acc": ["tired"], "note": ""}, {"id": "w20", "idx": 35, "cat": "word", "jp": "風の強い", "en": "windy", "acc": ["windy"], "note": ""}, {"id": "w21", "idx": 36, "cat": "word", "jp": "〜に腹を立てている", "en": "angry at 〜", "acc": ["angry at 〜"], "note": ""}, {"id": "w22", "idx": 37, "cat": "word", "jp": "遠い", "en": "far", "acc": ["far"], "note": ""}, {"id": "w23", "idx": 38, "cat": "word", "jp": "外で／外に", "en": "outside", "acc": ["outside"], "note": ""}, {"id": "w24", "idx": 39, "cat": "word", "jp": "そのとき", "en": "then", "acc": ["then"], "note": "副詞 ・ 1語"}, {"id": "w25", "idx": 40, "cat": "word", "jp": "そのとき", "en": "at that time", "acc": ["at that time"], "note": "副詞 ・ 3語の表現"}, {"id": "w26", "idx": 41, "cat": "word", "jp": "学校にいる／学校で", "en": "at school", "acc": ["at school"], "note": ""}, {"id": "w27", "idx": 42, "cat": "word", "jp": "家にいる／家で", "en": "at home", "acc": ["at home"], "note": ""}, {"id": "w28", "idx": 43, "cat": "word", "jp": "午前10時", "en": "10 a.m.", "acc": ["10 a.m."], "note": "10 am も可"}, {"id": "w29", "idx": 44, "cat": "word", "jp": "午後10時", "en": "10 p.m.", "acc": ["10 p.m."], "note": "10 pm も可"}];
+var DONE_KEY = "ryunosuke.eigo-ittou.done.v1",
+    FAIL_KEY = "ryunosuke.eigo-ittou.failcounts.v1",
+    ROUND_KEY = "ryunosuke.eigo-ittou.round.v1",
+    MODE_KEY = "ryunosuke.eigo-ittou.mode.v1",
+    ORDER_KEY = "ryunosuke.eigo-ittou.order.v1",
+    CAT_KEY = "ryunosuke.eigo-ittou.cat.v1";
+function loadJSON(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : {}; } catch(e){ return {}; } }
+function saveJSON(k, o){ try { localStorage.setItem(k, JSON.stringify(o)); } catch(e){} }
+/* ===== 旧記録からの引き継ぎ（初回だけ）：今までの「できた」を引き継ぐ ===== */
+(function(){
+  try {
+    if (!localStorage.getItem(DONE_KEY)) {
+      var rec = JSON.parse(localStorage.getItem("ryunosuke.eigo-ittou.records.v1") || "{}");
+      var d = {};
+      ITEMS.forEach(function(it){ if (rec[it.id] === true) d[it.id] = true; });
+      localStorage.setItem(DONE_KEY, JSON.stringify(d));
+    }
+  } catch(e){}
+})();
+var doneMap = loadJSON(DONE_KEY), failMap = loadJSON(FAIL_KEY), roundDone = loadJSON(ROUND_KEY);
+var mode = "type", orderMode = "fail", cat = "all";
+try {
+  if (localStorage.getItem(MODE_KEY) === "oral") mode = "oral";
+  var o = localStorage.getItem(ORDER_KEY); if (o) orderMode = o;
+  var c = localStorage.getItem(CAT_KEY); if (c) cat = c;
+} catch(e){}
+var queue = [], pos = 0, answered = false, revealed = false;
+var statReal = 0, statTypeOk = 0, statOralOk = 0;
+function $(id){ return document.getElementById(id); }
+function showScreen(name){
+  ["home","quiz","done"].forEach(function(s){ $("screen-" + s).style.display = (s === name) ? "block" : "none"; });
+  window.scrollTo(0, 0);
+}
+function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function failsOf(it){ return failMap[it.id] || 0; }
+function orderItems(list){
+  if (orderMode === "shuffle") return shuffle(list);
+  if (orderMode === "print") return list.slice();
+  return list.slice().sort(function(a, b){ return (failsOf(b) - failsOf(a)) || (a.idx - b.idx); });
+}
+function poolByCat(){
+  return ITEMS.filter(function(it){ return cat === "all" || it.cat === cat; });
+}
+function speakText(t){
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = "en-US"; u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function renderHome(){
+  var dc = ITEMS.filter(function(it){ return doneMap[it.id]; }).length;
+  $("done-count").textContent = dc;
+  $("done-bar").style.width = (ITEMS.length ? (dc / ITEMS.length * 100) : 0) + "%";
+  var pool = poolByCat();
+  var remain = pool.filter(function(it){ return !roundDone[it.id]; }).length;
+  $("start-all").textContent = "全問スタート（" + pool.length + "問）" + (remain > 0 && remain < pool.length ? "（一周の途中：残り" + remain + "問）" : "");
+  var weak = pool.filter(function(it){ return !doneMap[it.id]; }).length;
+  $("start-weak").textContent = "苦手だけ（まだ「できた」でない問題 " + weak + "問）";
+  $("start-weak").disabled = weak === 0;
+  document.querySelectorAll("#cat-chips .chip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-cat") === cat);
   });
-  saveFails();
-
-  function countOk(items) {
-    return items.filter(function (it) { return records[it.id] === true; }).length;
+  document.querySelectorAll("#order-chips .chip").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-order") === orderMode);
+  });
+  $("mode-type").classList.toggle("on", mode === "type");
+  $("mode-oral").classList.toggle("on", mode === "oral");
+}
+function startQuiz(list, label){
+  if (!list.length) return;
+  queue = list.map(function(it){ return { it: it, confirm: false }; });
+  pos = 0; statReal = 0; statTypeOk = 0; statOralOk = 0;
+  $("quiz-label").textContent = label;
+  showScreen("quiz");
+  renderQuestion();
+}
+function startAll(){
+  var pool = poolByCat();
+  var remain = pool.filter(function(it){ return !roundDone[it.id]; });
+  if (!remain.length){
+    pool.forEach(function(it){ delete roundDone[it.id]; });
+    saveJSON(ROUND_KEY, roundDone);
+    remain = pool;
   }
-  function failedItems(setKey) {
-    return SETS[setKey].items
-      .filter(function (it) { return records[it.id] === false; })
-      .map(function (it, i) { return { it: it, i: i }; })
-      .sort(function (x, y) {
-        var d = (failCounts[y.it.id] || 0) - (failCounts[x.it.id] || 0);
-        return d !== 0 ? d : x.i - y.i;
-      })
-      .map(function (w) { return w.it; });
+  startQuiz(orderItems(remain), cat === "all" ? "全問" : (cat === "sent" ? "英文" : "単語"));
+}
+function startWeak(){
+  startQuiz(orderItems(poolByCat().filter(function(it){ return !doneMap[it.id]; })), "苦手だけ");
+}
+function cur(){ return queue[pos]; }
+function renderQuestion(){
+  answered = false; revealed = false;
+  var q = cur(), it = q.it;
+  $("q-count").textContent = (pos + 1) + " / " + queue.length + " 問";
+  $("q-label").textContent = (q.confirm ? "確認（記録には入りません）・" : "") + "NT L9 " + (it.cat === "sent" ? "英文" : "単語");
+  $("fail-badge").textContent = (!q.confirm && failsOf(it) > 0) ? "この問題は今まで " + failsOf(it) + " 回できなかった" : "";
+  $("q-word").textContent = it.jp;
+  var r = $("result"); r.className = "result"; r.style.display = "none"; r.innerHTML = "";
+  $("type-controls").style.display = mode === "type" ? "block" : "none";
+  $("oral-controls").style.display = mode === "oral" ? "block" : "none";
+  $("oral-answer").style.display = "none";
+  $("btn-reveal").style.display = "block";
+  $("judge-row").style.display = "none";
+  $("btn-next").style.display = "none";
+  $("btn-skip").style.display = "block";
+  var inp = $("answer-input");
+  inp.value = ""; inp.disabled = false;
+  inp.rows = it.cat === "sent" ? 3 : 1;
+  if (mode === "type") setTimeout(function(){ inp.focus(); }, 60);
+}
+function normalize(s){
+  return (s || "").toLowerCase().replace(/[.,!?;:"'’]/g, "").replace(/\s+/g, " ").trim();
+}
+function isCorrect(it, input){
+  var n = normalize(input);
+  if (!n) return false;
+  return it.acc.some(function(a){ return normalize(a) === n; });
+}
+function markRound(it){ roundDone[it.id] = true; saveJSON(ROUND_KEY, roundDone); }
+function insertConfirm(){ queue.splice(pos + 1, 0, { it: cur().it, confirm: true }); }
+function showResult(ok, it){
+  var r = $("result");
+  r.className = "result " + (ok ? "ok" : "ng");
+  r.style.display = "block";
+  r.innerHTML = "";
+  var head = document.createElement("div");
+  head.textContent = ok ? "⭕ 正解です" : "❌ まちがいがあります";
+  r.appendChild(head);
+  var f = document.createElement("div");
+  f.className = "full"; f.textContent = it.en;
+  r.appendChild(f);
+  if (it.note){
+    var nt = document.createElement("div");
+    nt.className = "word-note"; nt.textContent = it.note;
+    r.appendChild(nt);
   }
-  function everItems(setKey) {
-    return SETS[setKey].items
-      .filter(function (it) { return (failCounts[it.id] || 0) >= 1; })
-      .map(function (it, i) { return { it: it, i: i }; })
-      .sort(function (x, y) {
-        var d = (failCounts[y.it.id] || 0) - (failCounts[x.it.id] || 0);
-        return d !== 0 ? d : x.i - y.i;
-      })
-      .map(function (w) { return w.it; });
-  }
-
-  /* ===== 画面の状態 ===== */
-  var currentSet = "sent";
-  var currentMode = "all"; /* "all" | "retry" */
-  var currentOrder = "shuffle"; /* "shuffle" | "seq" */
-  var order = [];          /* 出題する問題の配列 */
-  var pos = 0;
-  var roundOk = 0, roundNg = 0, roundSkip = 0;
-
-  function $(id) { return document.getElementById(id); }
-  function showScreen(name) {
-    $("screen-home").hidden = name !== "home";
-    $("screen-quiz").hidden = name !== "quiz";
-    $("screen-done").hidden = name !== "done";
-  }
-  function shuffle(arr) {
-    var a = arr.slice();
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-  function linesHtml(lines) {
-    return lines.map(function (s) {
-      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }).join("<br>");
-  }
-
-  /* ===== トップ画面の描画 ===== */
-  function renderHome() {
-    var total = ALL_ITEMS.length;
-    var ok = countOk(ALL_ITEMS);
-    $("progress-text").textContent = "全" + total + "問中 できた " + ok + "問";
-    $("progress-bar").style.width = (total ? Math.round(ok / total * 100) : 0) + "%";
-    var ngAll = ALL_ITEMS.filter(function (it) { return records[it.id] === false; }).length;
-    var yetAll = total - ok - ngAll;
-    $("progress-note").textContent = "できなかった " + ngAll + "問 ／ まだやっていない " + yetAll + "問";
-
-    $("tab-sent").setAttribute("aria-selected", currentSet === "sent" ? "true" : "false");
-    $("tab-word").setAttribute("aria-selected", currentSet === "word" ? "true" : "false");
-    $("mode-all").setAttribute("aria-pressed", currentMode === "all" ? "true" : "false");
-    $("mode-retry").setAttribute("aria-pressed", currentMode === "retry" ? "true" : "false");
-    $("mode-ever").setAttribute("aria-pressed", currentMode === "ever" ? "true" : "false");
-    $("order-shuffle").setAttribute("aria-pressed", currentOrder === "shuffle" ? "true" : "false");
-    $("order-seq").setAttribute("aria-pressed", currentOrder === "seq" ? "true" : "false");
-
-    var failed = failedItems(currentSet);
-    $("retry-count").textContent = SETS[currentSet].label + "のバツのままの問題 " + failed.length + "問";
-    $("mode-retry").disabled = failed.length === 0;
-
-    var ever = everItems(currentSet);
-    $("ever-count").textContent = SETS[currentSet].label + "の1回でもバツになった問題 " + ever.length + "問";
-    $("mode-ever").disabled = ever.length === 0;
-
-    var pool = currentMode === "retry" ? failed : (currentMode === "ever" ? ever : SETS[currentSet].items);
-    $("start-btn").disabled = pool.length === 0;
-    $("home-note").textContent = pool.length === 0
-      ? (currentMode === "ever" ? "1回でもバツになった問題はまだありません。" : "バツのままの問題はありません。「全部の問題」で練習できます。")
-      : "「" + SETS[currentSet].label + "」の" +
-        (currentMode === "retry" ? "バツのままの問題 " + pool.length + "問" : (currentMode === "ever" ? "1回でもバツになった問題 " + pool.length + "問" : "全" + pool.length + "問")) +
-        (currentMode === "all" ? (currentOrder === "shuffle" ? "をシャッフルして出題します。" : "をノートの順番のまま出題します。") : "を、できなかった回数が多い順に出題します。");
-    showScreen("home");
-  }
-
-  /* ===== クイズ画面 ===== */
-  function startQuiz() {
-    var pool;
-    if (currentMode === "retry") pool = failedItems(currentSet);
-    else if (currentMode === "ever") pool = everItems(currentSet);
+  var sb = document.createElement("button");
+  sb.className = "speak-btn"; sb.textContent = "🔊 発音を聞く";
+  sb.addEventListener("click", function(){ speakText(it.en); });
+  r.appendChild(sb);
+  speakText(it.en);
+  $("btn-next").style.display = "block";
+  $("btn-skip").style.display = "none";
+}
+function checkAnswer(){
+  if (answered) return;
+  var q = cur(), it = q.it;
+  var ok = isCorrect(it, $("answer-input").value);
+  $("answer-input").disabled = true;
+  answered = true;
+  if (!q.confirm){
+    statReal++;
+    if (ok){ statTypeOk++; doneMap[it.id] = true; }
     else {
-      /* 一周の続きから：まだやっていない問題だけを出す。一周終わっていたらリセットして全部から */
-      var full = SETS[currentSet].items.slice();
-      pool = full.filter(function (it) { return !roundDone[it.id]; });
-      if (pool.length === 0) {
-        full.forEach(function (it) { delete roundDone[it.id]; });
-        saveRound();
-        pool = full;
-      }
+      delete doneMap[it.id];
+      failMap[it.id] = failsOf(it) + 1;
+      insertConfirm();
     }
-    if (pool.length === 0) return;
-    order = currentMode === "all" ? (currentOrder === "shuffle" ? shuffle(pool) : pool.slice()) : pool.slice();
-    pos = 0; roundOk = 0; roundNg = 0; roundSkip = 0;
-    showScreen("quiz");
-    renderQuestion();
+    saveJSON(DONE_KEY, doneMap); saveJSON(FAIL_KEY, failMap);
+    markRound(it);
   }
-  function renderQuestion() {
-    var it = order[pos];
-    $("quiz-pos").textContent = (pos + 1) + " / " + order.length + " 問目";
-    $("quiz-set").textContent = SETS[currentSet].label + (currentMode === "retry" ? "（バツのままの問題）" : (currentMode === "ever" ? "（1回でもバツになった問題）" : ""));
-    if (it.confirm) {
-      $("q-chip").hidden = false;
-      $("q-chip").textContent = "確認（もう一度）";
-    } else if (currentSet === "word" && typeof it.cat === "number") {
-      $("q-chip").hidden = false;
-      $("q-chip").textContent = WORD_CATS[it.cat];
-    } else {
-      $("q-chip").hidden = true;
+  showResult(ok, it);
+}
+function dontKnow(){
+  if (answered) return;
+  var q = cur(), it = q.it;
+  $("answer-input").value = it.en;
+  $("answer-input").disabled = true;
+  answered = true;
+  if (!q.confirm){
+    statReal++;
+    delete doneMap[it.id];
+    failMap[it.id] = failsOf(it) + 1;
+    saveJSON(DONE_KEY, doneMap); saveJSON(FAIL_KEY, failMap);
+    markRound(it);
+    insertConfirm();
+  }
+  showResult(false, it);
+}
+function revealOral(){
+  if (revealed) return;
+  revealed = true;
+  var it = cur().it;
+  var oa = $("oral-answer");
+  oa.textContent = it.en;
+  oa.style.display = "block";
+  speakText(it.en);
+  $("btn-reveal").style.display = "none";
+  $("judge-row").style.display = "flex";
+  $("btn-skip").style.display = "none";
+}
+function judgeOral(ok){
+  var q = cur(), it = q.it;
+  if (!q.confirm){
+    statReal++;
+    if (ok){ statOralOk++; }
+    else {
+      failMap[it.id] = failsOf(it) + 1;
+      saveJSON(FAIL_KEY, failMap);
+      insertConfirm();
     }
-    var fc = failCounts[it.id] || 0;
-    $("fail-badge").hidden = fc === 0;
-    if (fc > 0) $("fail-badge").textContent = "この問題は今まで " + fc + "回 できなかった";
-    $("q-text").innerHTML = linesHtml(it.q);
-    if (it.hint) {
-      $("q-hint").hidden = false;
-      $("q-hint").textContent = "ヒント：" + it.hint;
-    } else {
-      $("q-hint").hidden = true;
-    }
-    $("a-area").hidden = true;
-    $("show-a-btn").hidden = false;
-    $("dontknow-btn").hidden = !!it.confirm;
-    $("next-btn").hidden = true;
-    $("skip-btn").hidden = !!it.confirm;
-    $("judge-row").hidden = true;
-    $("speak-btn").hidden = true;
+    markRound(it);
+  } else if (!ok){
+    insertConfirm();
   }
-  function showAnswer() {
-    var it = order[pos];
-    $("a-text").innerHTML = linesHtml(it.a);
-    if (it.note) {
-      $("a-note").hidden = false;
-      $("a-note").textContent = "※ " + it.note;
-    } else {
-      $("a-note").hidden = true;
-    }
-    $("a-area").hidden = false;
-    $("show-a-btn").hidden = true;
-    $("dontknow-btn").hidden = true;
-    $("judge-row").hidden = false;
-    $("speak-btn").hidden = false;
-    if (it.confirm) {
-      $("judge-row").hidden = true;
-      $("next-btn").hidden = false;
-    }
-  }
-  function speakEnglish(text) {
-    if (!("speechSynthesis" in window)) { return; }
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = 0.95;
-    var voices = window.speechSynthesis.getVoices();
-    for (var i = 0; i < voices.length; i++) {
-      if (voices[i].lang && voices[i].lang.indexOf("en") === 0) { u.voice = voices[i]; break; }
-    }
-    window.speechSynthesis.speak(u);
-  }
-  function speakCurrent() {
-    var it = order[pos];
-    if (!$("a-area").hidden) {
-      speakEnglish(it.a.join(" ").replace(/[〜~]/g, ""));
-    }
-  }
-  function finishRound() {
-    $("done-summary").textContent =
-      "今回は " + order.length + "問中、できた " + roundOk + "問・できなかった " + roundNg + "問" +
-      (roundSkip > 0 ? "・スキップ " + roundSkip + "問" : "") + "でした。" +
-      "（全体では 全" + ALL_ITEMS.length + "問中 できた " + countOk(ALL_ITEMS) + "問）";
-    $("done-retry-btn").disabled = failedItems(currentSet).length === 0;
-    showScreen("done");
-  }
-  function skipQuestion() {
-    if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); }
-    roundSkip++;
-    pos++;
-    if (pos >= order.length) {
-      finishRound();
-    } else {
-      renderQuestion();
-    }
-  }
-  function dontKnow() {
-    var it = order[pos];
-    records[it.id] = false;
-    saveRecords();
-    roundDone[it.id] = true;
-    saveRound();
-    addFail(it.id);
-    roundNg++;
-    order.splice(Math.min(pos + 1, order.length), 0, { id: it.id, q: it.q, a: it.a, hint: it.hint, note: it.note, cat: it.cat, confirm: true });
-    showAnswer();
-    $("judge-row").hidden = true;
-    $("skip-btn").hidden = true;
-    $("next-btn").hidden = false;
-  }
-  function goNext() {
-    pos++;
-    if (pos >= order.length) {
-      finishRound();
-    } else {
-      renderQuestion();
-    }
-  }
-  function judge(ok) {
-    var it = order[pos];
-    records[it.id] = ok;
-    saveRecords();
-    if (!it.confirm) { roundDone[it.id] = true; saveRound(); }
-    if (!ok && !it.confirm) addFail(it.id);
-    if (ok) { roundOk++; } else {
-      roundNg++;
-      if (!it.confirm) {
-        order.splice(Math.min(pos + 1, order.length), 0, { id: it.id, q: it.q, a: it.a, hint: it.hint, note: it.note, cat: it.cat, confirm: true });
-      }
-    }
-    pos++;
-    if (pos >= order.length) {
-      finishRound();
-    } else {
-      renderQuestion();
-    }
-  }
-
-  /* ===== イベント ===== */
-  $("tab-sent").addEventListener("click", function () { currentSet = "sent"; renderHome(); });
-  $("tab-word").addEventListener("click", function () { currentSet = "word"; renderHome(); });
-  $("mode-all").addEventListener("click", function () { currentMode = "all"; renderHome(); });
-  $("mode-retry").addEventListener("click", function () { currentMode = "retry"; renderHome(); });
-  $("mode-ever").addEventListener("click", function () { currentMode = "ever"; renderHome(); });
-  $("order-shuffle").addEventListener("click", function () { currentOrder = "shuffle"; renderHome(); });
-  $("order-seq").addEventListener("click", function () { currentOrder = "seq"; renderHome(); });
-  $("back-top-btn").addEventListener("click", renderHome);
-  $("start-btn").addEventListener("click", startQuiz);
-  $("show-a-btn").addEventListener("click", showAnswer);
-  $("skip-btn").addEventListener("click", skipQuestion);
-  $("speak-btn").addEventListener("click", speakCurrent);
-  $("dontknow-btn").addEventListener("click", dontKnow);
-  $("next-btn").addEventListener("click", goNext);
-  $("ok-btn").addEventListener("click", function () { judge(true); });
-  $("ng-btn").addEventListener("click", function () { judge(false); });
-  $("again-btn").addEventListener("click", startQuiz);
-  $("done-retry-btn").addEventListener("click", function () { currentMode = "retry"; startQuiz(); });
-  $("done-home-btn").addEventListener("click", renderHome);
-
-  /* 問題データが無い場合の表示（データ移行前の安全策） */
-  if (ALL_ITEMS.length === 0) {
-    $("progress-text").textContent = "問題データ待ち";
-    $("start-btn").disabled = true;
-    $("home-note").textContent = "問題はまだ入っていません。プリントが届いたら追加されます。";
-  } else {
-    renderHome();
-  }
+  nextQuestion();
+}
+function nextQuestion(){
+  pos++;
+  if (pos >= queue.length){ finishRound(); return; }
+  renderQuestion();
+}
+function finishRound(){
+  var msg = "おつかれさま！ " + statReal + " 問やりました。";
+  if (mode === "type") msg += "タイピングで正解は " + statTypeOk + " 問。";
+  else msg += "口頭で「できた」は " + statOralOk + " 問（「できた」の記録はタイピングで正解したときだけ付きます）。";
+  $("done-msg").textContent = msg;
+  showScreen("done");
+  renderHome();
+}
+document.addEventListener("DOMContentLoaded", function(){
+  document.querySelectorAll("#cat-chips .chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      cat = c.getAttribute("data-cat");
+      try { localStorage.setItem(CAT_KEY, cat); } catch(e){}
+      renderHome();
+    });
+  });
+  document.querySelectorAll("#order-chips .chip").forEach(function(c){
+    c.addEventListener("click", function(){
+      orderMode = c.getAttribute("data-order");
+      try { localStorage.setItem(ORDER_KEY, orderMode); } catch(e){}
+      renderHome();
+    });
+  });
+  $("mode-type").addEventListener("click", function(){ mode = "type"; try { localStorage.setItem(MODE_KEY, mode); } catch(e){} renderHome(); });
+  $("mode-oral").addEventListener("click", function(){ mode = "oral"; try { localStorage.setItem(MODE_KEY, mode); } catch(e){} renderHome(); });
+  $("start-all").addEventListener("click", startAll);
+  $("start-weak").addEventListener("click", startWeak);
+  $("btn-check").addEventListener("click", checkAnswer);
+  $("btn-dontknow").addEventListener("click", dontKnow);
+  $("btn-reveal").addEventListener("click", revealOral);
+  $("btn-judge-ok").addEventListener("click", function(){ judgeOral(true); });
+  $("btn-judge-ng").addEventListener("click", function(){ judgeOral(false); });
+  $("btn-next").addEventListener("click", nextQuestion);
+  $("btn-skip").addEventListener("click", nextQuestion);
+  $("answer-input").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); if (!answered) checkAnswer(); else nextQuestion(); }
+  });
+  document.querySelectorAll(".btn-top").forEach(function(b){
+    b.addEventListener("click", function(){ showScreen("home"); renderHome(); });
+  });
+  renderHome();
+  showScreen("home");
+});
 </script>
 </body>
 </html>
