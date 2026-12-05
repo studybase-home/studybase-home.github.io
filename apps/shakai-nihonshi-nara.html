@@ -183,6 +183,7 @@
     font-size: 1rem; font-weight: 700; padding: 10px; min-height: 46px;
   }
   .imi-box{display:none; margin-top:18px; font-size:.76rem; color:#9aa3ab; line-height:1.7;}
+  .q-img { width: 100%; max-height: 46vh; object-fit: contain; border-radius: 10px; margin-bottom: 12px; background: #f4f1ea; }
 </style>
 </head>
 <body>
@@ -190,7 +191,7 @@
 
   <a class="back" href="../index.html">‹ RYU学習ポータルに戻る</a>
   <h1>日本史：奈良時代</h1>
-  <p class="sub">社会・日本史 一問一答（ノート0.5 律令国家のしくみ 18問・ノート① 律令のしくみ 30問・ノート1.5 民衆の生活と遣唐使 29問・ノート② 平城京と領土の拡大 35問）</p>
+  <p class="sub">社会・日本史 一問一答（ノート0.5 律令国家のしくみ 18問・ノート① 律令のしくみ 30問・ノート1.5 民衆の生活と遣唐使 29問・ノート② 平城京と領土の拡大 35問・ノート③ 奈良時代の政変 30問・ノート④ 天平文化 18問・ノート④ 美術 13問）</p>
   <p class="sub" style="margin-top:-6px;">時代：奈良時代（律令国家と平城京）／作成：2026年11月22日</p>
 
   <div class="err-box">
@@ -233,6 +234,9 @@
       <button class="tab" id="tab-sent" role="tab" aria-selected="false">ノート① 律令のしくみ<span class="tab-count">全30問</span></button>
       <button class="tab" id="tab-mid" role="tab" aria-selected="false">ノート1.5 民衆の生活と遣唐使<span class="tab-count">全29問</span></button>
       <button class="tab" id="tab-word" role="tab" aria-selected="false">ノート② 平城京と領土の拡大<span class="tab-count">全35問</span></button>
+      <button class="tab" id="tab-seihen" role="tab" aria-selected="false">ノート③ 奈良時代の政変<span class="tab-count">全30問</span></button>
+      <button class="tab" id="tab-bunka" role="tab" aria-selected="false">ノート④ 天平文化<span class="tab-count">全18問</span></button>
+      <button class="tab" id="tab-bijutsu" role="tab" aria-selected="false">ノート④ 美術（写真で答える）<span class="tab-count">全13問</span></button>
     </div>
 
     <p class="note" style="margin: 12px 0 6px;">レベル（2つ全部クリアで、この範囲の内容を全部カバーできます）</p>
@@ -266,6 +270,7 @@
     <p class="fail-badge" id="fail-badge" hidden></p>
     <div class="card">
       <span class="chip" id="q-chip" hidden></span>
+      <img class="q-img" id="q-img" hidden alt="問題の写真">
       <p class="q-text" id="q-text"></p>
       <p class="q-hint" id="q-hint" hidden></p>
       <div class="a-area" id="a-area" hidden>
@@ -432,19 +437,96 @@
     { lv: 2, q: ["平城京には、平城宮のほかに、どのような建物があった？"], a: ["貴族・官人の邸宅や大寺院"] }
   ];
 
+
+  var SEIHEN = [
+    { lv: 1, q: ["新たに開墾した土地の私有を、三世まで期限付きで認めた法律は？（723年）"], a: ["三世一身法"] },
+    { lv: 1, q: ["729年、長屋王が藤原四子と光明子の陰謀で自殺に追い込まれた事件は？"], a: ["長屋王の変"] },
+    { lv: 1, q: ["長屋王の変の後、聖武天皇の皇后になったのは？"], a: ["光明子"] },
+    { lv: 1, q: ["737年、天然痘で相次いで病死した、藤原氏の4人の兄弟を何という？"], a: ["藤原四子"] },
+    { lv: 1, q: ["740年、藤原広嗣が大宰府で起こした反乱は？"], a: ["藤原広嗣の乱"] },
+    { lv: 1, q: ["741年、聖武天皇が国ごとに国分寺と国分尼寺を建てるよう命じた詔は？"], a: ["国分寺建立の詔"] },
+    { lv: 1, q: ["全国の国分寺の中心（総国分寺）とされた寺は？"], a: ["東大寺"] },
+    { lv: 1, q: ["全国の国分尼寺の中心（総国分尼寺）とされた寺は？"], a: ["法華寺"] },
+    { lv: 1, q: ["743年、聖武天皇が大仏を造ることを宣言した詔は？"], a: ["大仏造立の詔"] },
+    { lv: 1, q: ["743年、開墾した土地の永久私有を認めた法律は？"], a: ["墾田永年私財法"] },
+    { lv: 1, q: ["752年に東大寺大仏の開眼供養が行われたときの天皇は？"], a: ["孝謙天皇"] },
+    { lv: 1, q: ["757年、橘奈良麻呂が藤原仲麻呂を倒そうとして失敗した事件は？"], a: ["橘奈良麻呂の乱"] },
+    { lv: 1, q: ["藤原仲麻呂が淳仁天皇から与えられた名は？"], a: ["恵美押勝"] },
+    { lv: 1, q: ["764年、恵美押勝（藤原仲麻呂）が敗れた事件は？"], a: ["恵美押勝の乱"] },
+    { lv: 1, q: ["恵美押勝の乱の後、孝謙天皇が再び即位して名乗ったのは？"], a: ["称徳天皇"] },
+    { lv: 1, q: ["称徳天皇に重用され、太政大臣禅師・法王にまでなった僧は？"], a: ["道鏡"] },
+    { lv: 1, q: ["769年、道鏡を皇位につけようとする神託が問題になった事件は？"], a: ["宇佐八幡宮信託事件"] },
+    { lv: 1, q: ["宇佐八幡宮信託事件で、道鏡が皇位につくことを阻止した人物は？"], a: ["和気清麻呂"] },
+    { lv: 2, q: ["722年、長屋王の政権が出した大規模な開墾計画は？"], a: ["百万町歩開墾計画"] },
+    { lv: 2, q: ["元正天皇の時代に政権を担い、班田制の見直しを進めた皇族は？"], a: ["長屋王"] },
+    { lv: 2, q: ["藤原四子を、それぞれの家とともに言うと？"], a: ["武智麻呂（南家）・房前（北家）・宇合（式家）・麻呂（京家）"] },
+    { lv: 2, q: ["藤原四子が死んだ後、政権を担い、吉備真備・玄昉を登用した人物は？"], a: ["橘諸兄"] },
+    { lv: 2, q: ["藤原広嗣は、藤原四子のうち誰の子？"], a: ["藤原宇合"] },
+    { lv: 2, q: ["聖武天皇が都を移した順序は？"], a: ["平城京→恭仁京→難波宮→紫香楽宮→平城京"] },
+    { lv: 2, q: ["国分寺の正式な名前は？"], a: ["金光明四天王護国之寺"] },
+    { lv: 2, q: ["国分尼寺の正式な名前は？"], a: ["法華滅罪之寺"] },
+    { lv: 2, q: ["墾田永年私財法の後、貴族・寺院・地方豪族の開墾によって生まれた私有地を何という？"], a: ["初期荘園"] },
+    { lv: 2, q: ["大仏造立の詔が出されたのは、どこの宮？"], a: ["紫香楽宮"] },
+    { lv: 2, q: ["橘奈良麻呂の乱の後、孝謙天皇の譲位を受けて即位した天皇は？"], a: ["淳仁天皇"] },
+    { lv: 2, q: ["恵美押勝の乱で退位させられた淳仁天皇は、何と呼ばれた？"], a: ["淡路廃帝"] }
+  ];
+
+  var BUNKA = [
+    { lv: 1, q: ["天平文化は、高度な貴族文化で、どこの国の文化の影響を強く受けた？"], a: ["唐（盛唐）"] },
+    { lv: 1, q: ["仏教によって国家の安定をはかろうとする思想は？"], a: ["鎮護国家思想"] },
+    { lv: 1, q: ["712年に完成した、稗田阿礼の口述をもとに作られた歴史書は？"], a: ["古事記"] },
+    { lv: 1, q: ["720年に完成した、六国史の最初の歴史書は？"], a: ["日本書紀"] },
+    { lv: 1, q: ["713年に作られ、各地の産物・地名の由来・伝承などを記録した地誌は？"], a: ["風土記"] },
+    { lv: 1, q: ["770年頃に成立した、約4500首を収める歌集は？"], a: ["万葉集"] },
+    { lv: 1, q: ["中央で貴族の子弟を教育した機関と、地方で郡司の子弟を教育した機関は？"], a: ["大学（中央）・国学（地方）"] },
+    { lv: 1, q: ["唐から来日して戒律を伝え、東大寺に戒壇を築いた僧は？"], a: ["鑑真"] },
+    { lv: 1, q: ["民間に布教し、社会事業に尽力した僧は？"], a: ["行基"] },
+    { lv: 1, q: ["仏と神は本来同一であるとする考え方は？"], a: ["神仏習合"] },
+    { lv: 2, q: ["古事記は、誰の口述を筆録したもの？"], a: ["稗田阿礼"] },
+    { lv: 2, q: ["稗田阿礼の口述を筆録して、古事記を完成させた人物は？"], a: ["太安万侶"] },
+    { lv: 2, q: ["日本書紀の編纂の中心になった皇族は？"], a: ["舎人親王"] },
+    { lv: 2, q: ["万葉集で使われた、漢字の音を借りて日本語を表す表記法は？"], a: ["万葉仮名"] },
+    { lv: 2, q: ["万葉集の代表的な歌人を3人言うと？"], a: ["額田王・柿本人麻呂・山上憶良"], note: "大伴旅人・大伴家持も知られる歌人" },
+    { lv: 2, q: ["国史や地誌が編纂された目的は？"], a: ["政治支配の由来や、国家の形成・発展の経過を示すため"] },
+    { lv: 2, q: ["鑑真が創建した寺は？"], a: ["唐招提寺"] },
+    { lv: 2, q: ["大学・国学などの教育機関が置かれた目的は？"], a: ["官吏（役人）の養成"] }
+  ];
+
+  var BIJUTSU = [
+    { lv: 1, img: "../images/tenpyo-hokke.jpg", q: ["この写真の建物は何ですか？"], a: ["東大寺法華堂"] },
+    { lv: 1, img: "../images/tenpyo-toshodaiji.jpg", q: ["この写真の建物は何ですか？"], a: ["唐招提寺金堂"] },
+    { lv: 1, img: "../images/tenpyo-shosoin.jpg", q: ["この写真の建物は何ですか？"], a: ["正倉院宝庫"], note: "校倉造で建てられている" },
+    { lv: 1, img: "../images/tenpyo-nikko.jpg", q: ["この写真の仏像は何ですか？"], a: ["日光菩薩・月光菩薩"], note: "東大寺法華堂にある" },
+    { lv: 1, img: "../images/tenpyo-fukuu.jpg", q: ["この写真の仏像は何ですか？"], a: ["不空羂索観音像"], note: "東大寺法華堂の本尊" },
+    { lv: 1, img: "../images/tenpyo-shukongo.jpg", q: ["この写真の仏像は何ですか？"], a: ["執金剛神像"], note: "東大寺法華堂にある" },
+    { lv: 1, img: "../images/tenpyo-ganjin.jpg", q: ["この写真の仏像は何ですか？"], a: ["鑑真和上像"], note: "唐招提寺にある" },
+    { lv: 1, img: "../images/tenpyo-ashura.jpg", q: ["この写真の仏像は何ですか？"], a: ["阿修羅像"], note: "興福寺の八部衆像の1つ" },
+    { lv: 1, img: "../images/tenpyo-kissho.jpg", q: ["この写真の絵画は何ですか？"], a: ["吉祥天像"], note: "薬師寺にある" },
+    { lv: 1, img: "../images/tenpyo-biwa.jpg", q: ["この写真の工芸品は何ですか？"], a: ["螺鈿紫檀五絃琵琶"], note: "正倉院の宝物" },
+    { lv: 1, img: "../images/tenpyo-hyakuman.jpg", q: ["この写真の工芸品は何ですか？"], a: ["百万塔陀羅尼"] },
+    { lv: 1, q: ["正倉院宝庫の建て方（造り）を何という？"], a: ["校倉造"] },
+    { lv: 1, q: ["天平時代の仏像で、金銅像や木像のほかに流行した2つの技法は？"], a: ["塑像・乾漆像"] }
+  ];
+
   /* 各問題に安定したIDを付ける（記録の保存キー） */
   PRE.forEach(function (it, i) { it.id = "p" + (i + 1); });
   SENTENCES.forEach(function (it, i) { it.id = "s" + (i + 1); });
   WORDS.forEach(function (it, i) { it.id = "w" + (i + 1); });
   MID.forEach(function (it, i) { it.id = "m" + (i + 1); });
+  SEIHEN.forEach(function (it, i) { it.id = "n" + (i + 1); });
+  BUNKA.forEach(function (it, i) { it.id = "b" + (i + 1); });
+  BIJUTSU.forEach(function (it, i) { it.id = "g" + (i + 1); });
 
   var SETS = {
     pre: { label: "ノート0.5 律令国家のしくみ", items: PRE },
     sent: { label: "ノート① 律令のしくみ", items: SENTENCES },
     mid: { label: "ノート1.5 民衆の生活と遣唐使", items: MID },
-    word: { label: "ノート② 平城京と領土の拡大", items: WORDS }
+    word: { label: "ノート② 平城京と領土の拡大", items: WORDS },
+    seihen: { label: "ノート③ 奈良時代の政変", items: SEIHEN },
+    bunka: { label: "ノート④ 天平文化", items: BUNKA },
+    bijutsu: { label: "ノート④ 美術（写真で答える）", items: BIJUTSU }
   };
-  var ALL_ITEMS = PRE.concat(SENTENCES, MID, WORDS);
+  var ALL_ITEMS = PRE.concat(SENTENCES, MID, WORDS, SEIHEN, BUNKA, BIJUTSU);
 
   /* ===== 記録（localStorage：このブラウザの中だけ） ===== */
   var STORE_KEY = "ryunosuke.shakai-nara.records.v1";
@@ -664,7 +746,75 @@
     "隼人": "九州南部に住んだ人々。律令国家への抵抗で知られる。",
     "大伴旅人": "720年に起きた隼人の乱を鎮圧した人物。大宰府の長官だった。",
     "渤海": "698〜926年に存続した国。満州・朝鮮半島北部にあり、日本と友好的に交流した。",
-    "新羅": "676年に朝鮮半島を統一した国。935年に高麗に滅ぼされた。"
+        "新羅": "676年に朝鮮半島を統一した国。935年に高麗に滅ぼされた。",
+    "三世一身法": "723年の法律。新しく開墾した土地の私有を、三世（本人・子・孫）まで期限付きで認めた。",
+    "長屋王": "元正天皇の時代に政権を担った皇族。班田制の見直しを進めたが、729年の長屋王の変で自殺に追い込まれた。",
+    "長屋王の変": "729年、長屋王が藤原四子と光明子の陰謀で自殺に追い込まれた事件。",
+    "光明子": "藤原不比等の娘。長屋王の変の後、聖武天皇の皇后になった（光明皇后）。",
+    "藤原四子": "藤原不比等の4人の子。武智麻呂・房前・宇合・麻呂。737年に天然痘で相次いで病死した。",
+    "藤原広嗣の乱": "740年、藤原広嗣が大宰府で起こした反乱。",
+    "国分寺建立の詔": "741年、聖武天皇が国ごとに国分寺・国分尼寺を建てるよう命じた詔。",
+    "国分寺": "聖武天皇の詔で国ごとに建てられた寺。正式名は金光明四天王護国之寺。総国分寺は東大寺。",
+    "国分尼寺": "聖武天皇の詔で国ごとに建てられた尼寺。正式名は法華滅罪之寺。総国分尼寺は法華寺。",
+    "金光明四天王護国之寺": "国分寺の正式な名前。",
+    "法華滅罪之寺": "国分尼寺の正式な名前。",
+    "法華寺": "総国分尼寺とされた寺。",
+    "大仏造立の詔": "743年、聖武天皇が紫香楽宮で出した、大仏を造ることを宣言した詔。",
+    "紫香楽宮": "聖武天皇が都を移した宮の1つ（今の滋賀県）。大仏造立の詔が出された。",
+    "恭仁京": "聖武天皇が都を移した先の1つ（今の京都府）。",
+    "難波宮": "聖武天皇が都を移した宮の1つ（今の大阪市）。",
+    "墾田永年私財法": "743年の法律。開墾した土地の永久私有を認めた。初期荘園が広がるきっかけになった。",
+    "初期荘園": "墾田永年私財法の後、貴族・寺院・地方豪族の開墾によって生まれた初期の私有地。",
+    "孝謙天皇": "聖武天皇の娘。752年の大仏開眼供養のときの天皇。後に称徳天皇として再び即位した。",
+    "橘奈良麻呂の乱": "757年、橘奈良麻呂が藤原仲麻呂を倒そうとして失敗した事件。",
+    "橘諸兄": "藤原四子の死後に政権を担った人物。吉備真備・玄昉を登用した。橘奈良麻呂の父。",
+    "藤原宇合": "藤原四子の1人（式家）。藤原広嗣の父。",
+    "恵美押勝": "藤原仲麻呂が淳仁天皇から与えられた名。764年の恵美押勝の乱で敗れた。",
+    "恵美押勝の乱": "764年、恵美押勝（藤原仲麻呂）が孝謙上皇・道鏡と対立して敗れた事件。",
+    "淳仁天皇": "孝謙天皇の譲位を受けて即位した天皇。恵美押勝の乱で退位させられ、淡路廃帝と呼ばれた。",
+    "淡路廃帝": "恵美押勝の乱で退位させられた淳仁天皇の呼び名。",
+    "称徳天皇": "孝謙天皇が再び即位したときの名。道鏡を重用した。",
+    "道鏡": "称徳天皇に重用された僧。太政大臣禅師から法王にまでなった。",
+    "太政大臣禅師": "道鏡が与えられた地位。僧の身分で太政大臣にあたる地位についた。",
+    "法王": "道鏡が称徳天皇から与えられた、皇族に準じる地位。",
+    "宇佐八幡宮信託事件": "769年、道鏡を皇位につけようとする宇佐八幡宮の神託が問題になった事件。和気清麻呂が阻止した。",
+    "和気清麻呂": "宇佐八幡宮信託事件で神託の真偽を確かめ、道鏡が皇位につくことを阻止した人物。",
+    "百万町歩開墾計画": "722年、長屋王の政権が出した大規模な開墾計画。",
+    "鎮護国家思想": "仏教によって国家の安定をはかろうとする思想。国分寺の建立や大仏造立の背景になった。",
+    "古事記": "712年に完成した歴史書。稗田阿礼の口述を太安万侶が筆録した。",
+    "日本書紀": "720年に完成した歴史書。舎人親王を中心に編纂された。六国史の最初。",
+    "六国史": "国家が編纂した6つの歴史書の総称。最初は日本書紀。",
+    "風土記": "713年に作られた地誌。各地の産物・地名の由来・伝承などを記録した。",
+    "稗田阿礼": "古事記の口述者。太安万侶がその口述を筆録した。",
+    "太安万侶": "稗田阿礼の口述を筆録し、古事記を完成させた人物。",
+    "舎人親王": "日本書紀の編纂の中心になった皇族。",
+    "万葉集": "770年頃に成立した歌集。宮廷歌人の歌・東歌・防人歌など約4500首を収める。",
+    "万葉仮名": "漢字の音を借りて日本語を表す表記法。万葉集で使われた。",
+    "額田王": "万葉集の代表的な歌人の1人。",
+    "柿本人麻呂": "万葉集の代表的な歌人の1人。宮廷歌人として活躍した。",
+    "山上憶良": "万葉集の代表的な歌人の1人。「貧窮問答歌」で知られる。",
+    "大学": "中央に置かれた教育機関。中央貴族の子弟が対象で、官吏の養成を目的とした。",
+    "国学": "地方に置かれた教育機関。郡司の子弟が対象で、官吏の養成を目的とした。",
+    "神仏習合": "仏と神は本来同一であるとする考え方。神社に神宮寺が建てられるなどした。",
+    "鑑真": "唐の僧。何度も渡航に失敗しながら来日し、戒律を伝えた。東大寺に戒壇を築き、唐招提寺を創建した。",
+    "戒壇": "僧が正式な戒律を受ける施設。鑑真が東大寺に築いた。",
+    "唐招提寺": "鑑真が創建した寺。金堂や鑑真和上像で知られる。",
+    "行基": "民間に布教し、社会事業に尽力した僧。後に大僧正となり、大仏造営に協力した。",
+    "法華堂": "東大寺の堂の1つ。不空羂索観音像や日光菩薩・月光菩薩、執金剛神像がある。",
+    "正倉院": "東大寺の宝庫。聖武天皇の遺品など、多くの宝物が収められた。校倉造で建てられている。",
+    "校倉造": "木材を井桁状に組んで壁を作る建築方法。正倉院宝庫で知られる。",
+    "塑像": "粘土で作る仏像の技法。天平時代に流行した。",
+    "乾漆像": "麻布を漆で固めて作る仏像の技法。天平時代に流行した。",
+    "螺鈿紫檀五絃琵琶": "正倉院の宝物の1つ。貝殻の装飾（螺鈿）が施された五絃の琵琶。",
+    "百万塔陀羅尼": "称徳天皇の時代に作られた、小さな木製の塔と、その中に入れた陀羅尼（経文）。",
+    "吉祥天像": "薬師寺にある天平時代の絵画。吉祥天を描いた像。",
+    "阿修羅像": "興福寺の八部衆像の1つ。三つの顔と六本の腕を持つ。",
+    "八部衆": "仏法を守る8種の神々。興福寺の八部衆像（阿修羅像など）が知られる。",
+    "鑑真和上像": "唐招提寺にある鑑真の肖像彫刻。乾漆像。",
+    "不空羂索観音像": "東大寺法華堂の本尊。多くの腕を持つ観音像。",
+    "執金剛神像": "東大寺法華堂にある守護神の像。塑像。",
+    "日光菩薩": "東大寺法華堂にある菩薩像。月光菩薩と対になる。",
+    "月光菩薩": "東大寺法華堂にある菩薩像。日光菩薩と対になる。"
   };
   var TERM_RE = new RegExp("(" + Object.keys(GLOSSARY).sort(function (a, b) { return b.length - a.length; }).map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "g");
   function glossify(s) {
@@ -730,6 +880,9 @@
     $("tab-sent").setAttribute("aria-selected", currentSet === "sent" ? "true" : "false");
     $("tab-mid").setAttribute("aria-selected", currentSet === "mid" ? "true" : "false");
     $("tab-word").setAttribute("aria-selected", currentSet === "word" ? "true" : "false");
+    $("tab-seihen").setAttribute("aria-selected", currentSet === "seihen" ? "true" : "false");
+    $("tab-bunka").setAttribute("aria-selected", currentSet === "bunka" ? "true" : "false");
+    $("tab-bijutsu").setAttribute("aria-selected", currentSet === "bijutsu" ? "true" : "false");
     $("mode-all").setAttribute("aria-pressed", currentMode === "all" ? "true" : "false");
     $("mode-retry").setAttribute("aria-pressed", currentMode === "retry" ? "true" : "false");
     $("mode-ever").setAttribute("aria-pressed", currentMode === "ever" ? "true" : "false");
@@ -798,6 +951,8 @@
     $("fail-badge").hidden = fc === 0;
     if (fc > 0) $("fail-badge").textContent = "この問題は今まで " + fc + "回 できなかった";
     $("q-text").innerHTML = linesHtml(it.q);
+    var qi = $("q-img");
+    if (it.img) { qi.src = it.img; qi.hidden = false; } else { qi.hidden = true; qi.removeAttribute("src"); }
     if (it.hint) {
       $("q-hint").hidden = false;
       $("q-hint").textContent = "ヒント：" + it.hint;
@@ -875,7 +1030,7 @@
     saveRound();
     addFail(it.id);
     roundNg++;
-    order.splice(Math.min(pos + 1, order.length), 0, { id: it.id, q: it.q, a: it.a, hint: it.hint, note: it.note, cat: it.cat, confirm: true });
+    order.splice(Math.min(pos + 1, order.length), 0, { id: it.id, q: it.q, a: it.a, hint: it.hint, note: it.note, cat: it.cat, img: it.img, confirm: true });
     showAnswer();
     $("judge-row").hidden = true;
     $("skip-btn").hidden = true;
@@ -898,7 +1053,7 @@
     if (ok) { roundOk++; } else {
       roundNg++;
       if (!it.confirm) {
-        order.splice(Math.min(pos + 1, order.length), 0, { id: it.id, q: it.q, a: it.a, hint: it.hint, note: it.note, cat: it.cat, confirm: true });
+        order.splice(Math.min(pos + 1, order.length), 0, { id: it.id, q: it.q, a: it.a, hint: it.hint, note: it.note, cat: it.cat, img: it.img, confirm: true });
       }
     }
     pos++;
@@ -914,6 +1069,9 @@
   $("tab-sent").addEventListener("click", function () { currentSet = "sent"; renderHome(); });
   $("tab-mid").addEventListener("click", function () { currentSet = "mid"; renderHome(); });
   $("tab-word").addEventListener("click", function () { currentSet = "word"; renderHome(); });
+  $("tab-seihen").addEventListener("click", function () { currentSet = "seihen"; renderHome(); });
+  $("tab-bunka").addEventListener("click", function () { currentSet = "bunka"; renderHome(); });
+  $("tab-bijutsu").addEventListener("click", function () { currentSet = "bijutsu"; renderHome(); });
   $("mode-all").addEventListener("click", function () { currentMode = "all"; renderHome(); });
   $("mode-retry").addEventListener("click", function () { currentMode = "retry"; renderHome(); });
   $("mode-ever").addEventListener("click", function () { currentMode = "ever"; renderHome(); });
