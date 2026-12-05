@@ -261,6 +261,10 @@ function normalize(s){
   return (s || "").normalize("NFKC").toLowerCase()
     .replace(/[\s。、・:：/／「」『』（）()［］\[\]〜~\-]/g, "");
 }
+function isCorrect(it, input){
+  var n = normalize(input);
+  return it.acc.some(function(a){ return normalize(a) === n; });
+}
 function markRound(it){ roundDone[it.id] = true; saveJSON(ROUND_KEY, roundDone); }
 function insertConfirm(){ queue.splice(pos + 1, 0, { it: cur().it, confirm: true }); }
 function showResult(ok, it){
