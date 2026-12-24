@@ -100,6 +100,19 @@
     display:inline-flex; align-items:center; justify-content:center;
   }
   li .edit-icon svg{display:block;}
+  .sync{margin-top:36px; border-top:2px solid var(--line); padding-top:14px;}
+  .sync h2{font-size:16px; margin:0 2px 6px;}
+  .sync textarea{
+    width:100%; min-height:96px; margin:10px 0; padding:10px;
+    font-size:13px; font-family:ui-monospace, monospace;
+    border:1px solid var(--line); border-radius:10px;
+    background:var(--card); color:var(--text); box-sizing:border-box;
+  }
+  .sync button{
+    width:100%; font-size:15px; padding:11px 12px; margin-top:6px;
+    border:1px solid var(--line); border-radius:10px;
+    background:var(--accent-soft); color:var(--text); cursor:pointer;
+  }
 </style>
 </head>
 <body>
@@ -107,12 +120,22 @@
   <h1>買い物・移動リスト</h1>
   <p class="note">入力した内容はこのブラウザの中にだけ保存されます。項目の文字を押すと直せます。</p>
   <div id="app"></div>
+  <section class="sync">
+    <h2>Museに渡す</h2>
+    <p class="note">今の内容を1つの文字列にしてコピーできます。その文字列をClaudeに貼ると、Claudeがそれをこのアプリの初期状態として公開し直します。次にアプリを開いたとき、スマホもパソコンもその内容に揃います。</p>
+    <button type="button" id="sync-copy">今の内容を文字列でコピー</button>
+    <textarea id="sync-text" readonly placeholder="コピーすると、ここにも文字列が出ます"></textarea>
+    <p class="note" id="sync-msg"></p>
+  </section>
 </main>
 <script>
 (function(){
   "use strict";
   var KEY = "lists-app-v1";
   var UIKEY = "lists-app-ui-v1";
+  var METAKEY = "lists-app-meta-v1";
+  // Claudeに渡された文字列から作る初期状態。Museが公開し直すときにここを差し替える。
+  var EMBEDDED = {"v":0,"data":null};
 
   var ICONS = {
     leaf: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C11 4 4.5 10 4.5 19.5 14 19.5 20 13 20 4z" fill="#43a047" fill-opacity="0.15"/><path d="M20 4C11 4 4.5 10 4.5 19.5 14 19.5 20 13 20 4z"/><path d="M4.5 19.5C7 14 11 9.5 16.5 6.5"/></svg>',
@@ -162,6 +185,19 @@
     }catch(e){}
     return {};
   }
+  function normalizeData(d){
+    var out = {};
+    if(!d || typeof d !== "object") return out;
+    Object.keys(d).forEach(function(k){
+      if(!Array.isArray(d[k])) return;
+      out[k] = [];
+      d[k].forEach(function(it){
+        if(typeof it === "string"){ out[k].push({t: it, c: false}); }
+        else if(it && typeof it.t === "string"){ out[k].push({t: it.t, c: !!it.c}); }
+      });
+    });
+    return out;
+  }
   var state = loadJSON(KEY);
   // 旧版の「2階 惣菜・パン」を「2階 野菜・果物・惣菜・パン」へ寄せる
   if(Array.isArray(state["life-2f-sozai"]) && state["life-2f-sozai"].length){
@@ -169,6 +205,15 @@
     state["life-2f-yasai"] = state["life-2f-yasai"].concat(state["life-2f-sozai"]);
   }
   delete state["life-2f-sozai"];
+  // 初期状態（EMBEDDED）の版がこの端末で適用済みの版より新しければ、内容を初期状態に揃える
+  var meta = loadJSON(METAKEY);
+  if(EMBEDDED && EMBEDDED.data && typeof EMBEDDED.v === "number" && EMBEDDED.v > (meta.appliedEmbedded || 0)){
+    var nd = normalizeData(EMBEDDED.data);
+    Object.keys(state).forEach(function(k){ delete state[k]; });
+    Object.keys(nd).forEach(function(k){ state[k] = nd[k]; });
+    meta.appliedEmbedded = EMBEDDED.v;
+    try{ localStorage.setItem(METAKEY, JSON.stringify(meta)); }catch(e){}
+  }
   GROUPS.forEach(function(g){
     g.sections.forEach(function(s){
       if(!Array.isArray(state[s.id])) state[s.id] = [];
@@ -353,6 +398,27 @@
       app.appendChild(body);
     });
   }
+  var copyBtn = document.getElementById("sync-copy");
+  var syncText = document.getElementById("sync-text");
+  var syncMsg = document.getElementById("sync-msg");
+  if(copyBtn){
+    copyBtn.addEventListener("click", function(){
+      var s = JSON.stringify({app: "kaimono-lists", v: Date.now(), data: state});
+      syncText.value = s;
+      syncText.select();
+      function done(){ syncMsg.textContent = "コピーしました。この文字列をClaudeに貼ってください。"; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(s).then(done, function(){
+          try{ document.execCommand("copy"); }catch(e){}
+          done();
+        });
+      } else {
+        try{ document.execCommand("copy"); }catch(e){}
+        done();
+      }
+    });
+  }
+
   render();
 })();
 </script>
