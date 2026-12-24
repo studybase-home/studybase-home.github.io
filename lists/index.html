@@ -91,6 +91,14 @@
     display:inline-flex; align-items:center; justify-content:center;
   }
   h3 .clear-icon svg{display:block;}
+  li .edit-icon{
+    flex:0 0 auto;
+    width:32px; height:32px; padding:5px;
+    border:1px solid var(--line); border-radius:8px;
+    background:transparent; color:var(--muted); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  li .edit-icon svg{display:block;}
 </style>
 </head>
 <body>
@@ -218,8 +226,16 @@
       span.className = "txt";
       span.textContent = item.t;
       span.addEventListener("click", function(){ startEdit(sec, idx, li, span); });
+      var pen = document.createElement("button");
+      pen.type = "button";
+      pen.className = "edit-icon";
+      pen.title = "編集する";
+      pen.setAttribute("aria-label", "編集する");
+      pen.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
+      pen.addEventListener("click", function(){ startEdit(sec, idx, li, span); });
       li.appendChild(cb);
       li.appendChild(span);
+      li.appendChild(pen);
       ul.appendChild(li);
     });
     box.appendChild(ul);
@@ -255,7 +271,10 @@
   }
 
   function startEdit(sec, idx, li, span){
+    if(li.querySelector("input.edit")) return;
     var item = state[sec.id][idx];
+    var penBtn = li.querySelector(".edit-icon");
+    if(penBtn) penBtn.style.display = "none";
     var input = document.createElement("input");
     input.className = "edit";
     input.type = "text";
