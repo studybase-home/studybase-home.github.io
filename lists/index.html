@@ -135,7 +135,7 @@
   var UIKEY = "lists-app-ui-v1";
   var METAKEY = "lists-app-meta-v1";
   // Claudeに渡された文字列から作る初期状態。Museが公開し直すときにここを差し替える。
-  var EMBEDDED = {"app":"kaimono-lists","v":1798153363379,"data":{"life-2f-yasai":[{"t":"土曜朝のこたパン","c":false},{"t":"サラダ用　はっぱ","c":false}],"life-2f-other":[{"t":"牛乳","c":false},{"t":"スムージー","c":false},{"t":"こたヨーグルト","c":false},{"t":"アイス","c":false},{"t":"粉チーズ","c":false},{"t":"バター","c":false},{"t":"鶏肉","c":false},{"t":"ナン","c":false}],"life-3f":[{"t":"めんぼう","c":false},{"t":"みみかき","c":false},{"t":"プラスチックカップ","c":false},{"t":"トマト缶","c":false},{"t":"ケチャップ","c":false}],"net":[],"move-to-conforia":[{"t":"黒ビニールテープ","c":false},{"t":"プラスチックカップ、割り箸、プラスプーン","c":false},{"t":"こた歯ブラシ、パジャマ、明日のパンツ、勉強道具、枕","c":false},{"t":"おしりふき","c":false}],"move-to-premist":[{"t":"Nintendo Switchのアダプタ","c":false}],"muji":[],"threecoins":[],"daiso":[],"shimojima":[]}};
+  var EMBEDDED = {"app":"kaimono-lists","v":1798153363379,"data":{"life-2f-yasai":[{"t":"土曜朝のこたパン","c":false},{"t":"サラダ用　はっぱ","c":false}],"life-2f-other":[{"t":"牛乳","c":false},{"t":"スムージー","c":false},{"t":"こたヨーグルト","c":false},{"t":"アイス","c":false},{"t":"粉チーズ","c":false},{"t":"バター","c":false},{"t":"鶏肉","c":false},{"t":"ナン","c":false}],"life-3f":[{"t":"めんぼう","c":false},{"t":"みみかき","c":false},{"t":"プラスチックカップ","c":false},{"t":"トマト缶","c":false},{"t":"ケチャップ","c":false}],"net":[],"move-to-conforia":[{"t":"黒ビニールテープ","c":false},{"t":"プラスチックカップ、割り箸、プラスプーン","c":false},{"t":"こた歯ブラシ、パジャマ、明日のパンツ、勉強道具、枕","c":false},{"t":"おしりふき","c":false}],"move-to-premist":[{"t":"Nintendo Switchのアダプタ","c":false}],"muji":[],"threecoins":[],"daiso":[],"shimojima":[],"thai-pack-basic":[{"t":"パスポート（残存6ヶ月以上）","c":false},{"t":"パスポートのコピー・スマホ写真","c":false},{"t":"Eチケット控え","c":false},{"t":"ホテル予約控え","c":false},{"t":"TDAC（デジタル到着カード）登録 ※12/28以降に全員分","c":false},{"t":"クレジットカード","c":false},{"t":"Wiseカード","c":false},{"t":"現金（日本円）","c":false},{"t":"タイバーツ（小額紙幣・送迎代1,000バーツ）","c":false},{"t":"海外旅行保険の控え","c":false},{"t":"スマホ（Grabアプリ）","c":false}],"thai-pack-denshi":[{"t":"スマホ充電器","c":false},{"t":"モバイルバッテリー（機内持ち込み）","c":false},{"t":"電源タップ","c":false},{"t":"子ども用タブレット","c":false},{"t":"イヤホン","c":false},{"t":"変換プラグ（Cタイプ用・1個）","c":false}],"thai-pack-irui":[{"t":"半袖・短パン","c":false},{"t":"子どもの着替え（＋1セット多め）","c":false},{"t":"薄手の羽織り・長袖（冷房・クルーズ用）","c":false},{"t":"下着・靴下","c":false},{"t":"パジャマ","c":false},{"t":"水着 2セット","c":false},{"t":"ラッシュガード","c":false},{"t":"ゴーグル","c":false},{"t":"サンダル","c":false},{"t":"歩きやすい靴","c":false},{"t":"帽子（子どもはあご紐つき）","c":false},{"t":"寺院用の服（肩・膝が隠れるもの）","c":false},{"t":"大判ストール","c":false},{"t":"圧縮袋（きれい用・汚れ物用）","c":false}],"thai-pack-senmen":[{"t":"歯ブラシ・歯磨き粉（家族全員分／ロイラロンに無い）","c":false},{"t":"洗顔料","c":false},{"t":"化粧品・化粧水・乳液","c":false},{"t":"日焼け止め SPF50+（子ども用も）","c":false},{"t":"虫除け（子どもは低刺激のもの）","c":false},{"t":"かゆみ止め","c":false},{"t":"水に流せるポケットティッシュ","c":false},{"t":"ウェットティッシュ・除菌ジェル","c":false},{"t":"コンタクト（ケース・保存液・予備）","c":false},{"t":"眼鏡","c":false},{"t":"ヘアアイロン","c":false},{"t":"マスク","c":false},{"t":"洗濯洗剤（小分け）","c":false},{"t":"ジップ袋・ビニール袋","c":false}],"thai-pack-kusuri":[{"t":"常用薬（機内持ち込み・日数分＋予備）","c":false},{"t":"胃腸薬・整腸剤・下痢止め","c":false},{"t":"解熱鎮痛剤（大人用・子ども用）","c":false},{"t":"体温計","c":false},{"t":"冷えピタ","c":false},{"t":"酔い止め（クルーズ用）","c":false},{"t":"経口補水液","c":false},{"t":"絆創膏","c":false}],"thai-pack-kids":[{"t":"おやつ（機内・移動用）","c":false},{"t":"水筒","c":false},{"t":"子ども用歯ブラシ","c":false},{"t":"機内用の暇つぶし（音の出ないもの）","c":false}],"thai-pack-yakudatsu":[{"t":"果物ナイフ（預け荷物に入れる）","c":false},{"t":"防水スマホケース","c":false},{"t":"日傘（晴雨兼用）","c":false},{"t":"サングラス","c":false},{"t":"エコバッグ","c":false},{"t":"斜めがけバッグ","c":false},{"t":"スリッパ","c":false},{"t":"日本茶ティーバッグ","c":false}]}};
 
   var ICONS = {
     leaf: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C11 4 4.5 10 4.5 19.5 14 19.5 20 13 20 4z" fill="#43a047" fill-opacity="0.15"/><path d="M20 4C11 4 4.5 10 4.5 19.5 14 19.5 20 13 20 4z"/><path d="M4.5 19.5C7 14 11 9.5 16.5 6.5"/></svg>',
@@ -178,6 +178,15 @@
     ]},
     { title: "コンフォリア → タイ", collapsible: true, sections: [
       { id: "conforia-to-thai", title: "コンフォリア → タイ" }
+    ]},
+    { title: "タイ旅行 持ち物チェックリスト", collapsible: true, sections: [
+      { id: "thai-pack-basic", title: "基本・貴重品" },
+      { id: "thai-pack-denshi", title: "電子機器" },
+      { id: "thai-pack-irui", title: "衣類" },
+      { id: "thai-pack-senmen", title: "洗面・衛生" },
+      { id: "thai-pack-kusuri", title: "薬" },
+      { id: "thai-pack-kids", title: "子ども用" },
+      { id: "thai-pack-yakudatsu", title: "現地で役立つもの" }
     ]}
   ];
 
@@ -215,6 +224,98 @@
     Object.keys(state).forEach(function(k){ delete state[k]; });
     Object.keys(nd).forEach(function(k){ state[k] = nd[k]; });
     meta.appliedEmbedded = EMBEDDED.v;
+    try{ localStorage.setItem(METAKEY, JSON.stringify(meta)); }catch(e){}
+  }
+
+  // タイ旅行 持ち物チェックリストの初期項目（まだ入っていない端末にだけ1回入れる）
+  if(!meta.seededThaiPack){
+    var SEED_THAI = {
+          "thai-pack-basic": [
+                "パスポート（残存6ヶ月以上）",
+                "パスポートのコピー・スマホ写真",
+                "Eチケット控え",
+                "ホテル予約控え",
+                "TDAC（デジタル到着カード）登録 ※12/28以降に全員分",
+                "クレジットカード",
+                "Wiseカード",
+                "現金（日本円）",
+                "タイバーツ（小額紙幣・送迎代1,000バーツ）",
+                "海外旅行保険の控え",
+                "スマホ（Grabアプリ）"
+          ],
+          "thai-pack-denshi": [
+                "スマホ充電器",
+                "モバイルバッテリー（機内持ち込み）",
+                "電源タップ",
+                "子ども用タブレット",
+                "イヤホン",
+                "変換プラグ（Cタイプ用・1個）"
+          ],
+          "thai-pack-irui": [
+                "半袖・短パン",
+                "子どもの着替え（＋1セット多め）",
+                "薄手の羽織り・長袖（冷房・クルーズ用）",
+                "下着・靴下",
+                "パジャマ",
+                "水着 2セット",
+                "ラッシュガード",
+                "ゴーグル",
+                "サンダル",
+                "歩きやすい靴",
+                "帽子（子どもはあご紐つき）",
+                "寺院用の服（肩・膝が隠れるもの）",
+                "大判ストール",
+                "圧縮袋（きれい用・汚れ物用）"
+          ],
+          "thai-pack-senmen": [
+                "歯ブラシ・歯磨き粉（家族全員分／ロイラロンに無い）",
+                "洗顔料",
+                "化粧品・化粧水・乳液",
+                "日焼け止め SPF50+（子ども用も）",
+                "虫除け（子どもは低刺激のもの）",
+                "かゆみ止め",
+                "水に流せるポケットティッシュ",
+                "ウェットティッシュ・除菌ジェル",
+                "コンタクト（ケース・保存液・予備）",
+                "眼鏡",
+                "ヘアアイロン",
+                "マスク",
+                "洗濯洗剤（小分け）",
+                "ジップ袋・ビニール袋"
+          ],
+          "thai-pack-kusuri": [
+                "常用薬（機内持ち込み・日数分＋予備）",
+                "胃腸薬・整腸剤・下痢止め",
+                "解熱鎮痛剤（大人用・子ども用）",
+                "体温計",
+                "冷えピタ",
+                "酔い止め（クルーズ用）",
+                "経口補水液",
+                "絆創膏"
+          ],
+          "thai-pack-kids": [
+                "おやつ（機内・移動用）",
+                "水筒",
+                "子ども用歯ブラシ",
+                "機内用の暇つぶし（音の出ないもの）"
+          ],
+          "thai-pack-yakudatsu": [
+                "果物ナイフ（預け荷物に入れる）",
+                "防水スマホケース",
+                "日傘（晴雨兼用）",
+                "サングラス",
+                "エコバッグ",
+                "斜めがけバッグ",
+                "スリッパ",
+                "日本茶ティーバッグ"
+          ]
+    };
+    Object.keys(SEED_THAI).forEach(function(k){
+      if(!Array.isArray(state[k]) || !state[k].length){
+        state[k] = SEED_THAI[k].map(function(t){ return {t: t, c: false}; });
+      }
+    });
+    meta.seededThaiPack = 1;
     try{ localStorage.setItem(METAKEY, JSON.stringify(meta)); }catch(e){}
   }
   GROUPS.forEach(function(g){
