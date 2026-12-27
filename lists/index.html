@@ -113,6 +113,11 @@
     border:1px solid var(--line); border-radius:10px;
     background:var(--accent-soft); color:var(--text); cursor:pointer;
   }
+  .sync select{
+    width:100%; font-size:15px; padding:11px 12px; margin-top:6px;
+    border:1px solid var(--line); border-radius:10px;
+    background:var(--card); color:var(--text); box-sizing:border-box;
+  }
 </style>
 </head>
 <body>
@@ -120,6 +125,14 @@
   <h1>買い物・移動リスト</h1>
   <p class="note">入力した内容はこのブラウザの中にだけ保存されます。項目の文字を押すと直せます。</p>
   <div id="app"></div>
+  <section class="sync">
+    <h2>まとめて追加</h2>
+    <p class="note">リストを貼り付けると、1行ずつ項目として追加されます。行頭の「・」や「- [ ]」などの記号は自動で外れます。</p>
+    <select id="bulk-target" aria-label="追加先のリスト"></select>
+    <textarea id="bulk-text" placeholder="ここにリストを貼り付け"></textarea>
+    <button type="button" id="bulk-add">一括追加</button>
+    <p class="note" id="bulk-msg"></p>
+  </section>
   <section class="sync">
     <h2>Museに渡す</h2>
     <p class="note">今の内容を1つの文字列にしてコピーできます。その文字列をClaudeに貼ると、Claudeがそれをこのアプリの初期状態として公開し直します。次にアプリを開いたとき、スマホもパソコンもその内容に揃います。</p>
@@ -450,14 +463,22 @@
     input.addEventListener("blur", function(){ commit(true); });
   }
 
+  function cleanLine(line){
+    var v = String(line).trim();
+    v = v.replace(/^[-*・•･・\s　]*\[[ xX]\]\s*/, "");
+    v = v.replace(/^[・･•\-—–*☐☑✓\s　]+/, "").trim();
+    return v;
+  }
+
   function addItems(secId, text){
     var lines = String(text).split(/\r?\n/);
-    var added = false;
+    var count = 0;
     lines.forEach(function(line){
-      var v = line.trim();
-      if(v){ state[secId].push({ t: v, c: false }); added = true; }
+      var v = cleanLine(line);
+      if(v){ state[secId].push({ t: v, c: false }); count++; }
     });
-    if(added){ save(); render(); }
+    if(count){ save(); render(); }
+    return count;
   }
 
   function render(){
@@ -522,6 +543,35 @@
       } else {
         try{ document.execCommand("copy"); }catch(e){}
         done();
+      }
+    });
+  }
+
+  var bulkTarget = document.getElementById("bulk-target");
+  var bulkText = document.getElementById("bulk-text");
+  var bulkAdd = document.getElementById("bulk-add");
+  var bulkMsg = document.getElementById("bulk-msg");
+  if(bulkTarget && bulkText && bulkAdd){
+    GROUPS.forEach(function(g){
+      g.sections.forEach(function(sec){
+        var opt = document.createElement("option");
+        opt.value = sec.id;
+        opt.textContent = (g.sections.length > 1 || g.title !== sec.title) ? (g.title + " ／ " + sec.title) : g.title;
+        bulkTarget.appendChild(opt);
+      });
+    });
+    bulkAdd.addEventListener("click", function(){
+      var secId = bulkTarget.value;
+      var n = addItems(secId, bulkText.value);
+      if(n > 0){
+        GROUPS.forEach(function(g){
+          g.sections.forEach(function(sec){ if(sec.id === secId){ ui[g.title] = true; } });
+        });
+        saveUI(); render();
+        bulkText.value = "";
+        bulkMsg.textContent = n + "件追加しました。";
+      } else {
+        bulkMsg.textContent = "追加できる行がありませんでした。";
       }
     });
   }
