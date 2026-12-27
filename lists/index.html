@@ -127,7 +127,7 @@
   <div id="app"></div>
   <section class="sync">
     <h2>まとめて追加</h2>
-    <p class="note">リストを貼り付けると、1行ずつ項目として追加されます。行頭の「・」や「- [ ]」などの記号は自動で外れます。</p>
+    <p class="note">リストを貼り付けると、1行ずつ項目として追加されます。行頭の「・」や「- [ ]」などの記号は自動で外れます。「買い物メモ追加」の形式（1行ごとに「追加先: 項目名」）で貼ると、選んだ追加先ではなく、行ごとの追加先へ振り分けて入ります。</p>
     <select id="bulk-target" aria-label="追加先のリスト"></select>
     <textarea id="bulk-text" placeholder="ここにリストを貼り付け"></textarea>
     <button type="button" id="bulk-add">一括追加</button>
@@ -481,6 +481,59 @@
     return count;
   }
 
+  var DEST_ALIASES = {
+    "ライフ2階野菜・果物": "life-2f-yasai",
+    "ライフ2階野菜": "life-2f-yasai",
+    "ライフ野菜": "life-2f-yasai",
+    "ライフ2階その他": "life-2f-other",
+    "ライフ2階肉・魚": "life-2f-other",
+    "ライフ3階": "life-3f",
+    "ライフ3階調味料・日用品": "life-3f",
+    "ネット": "net",
+    "インターネット": "net",
+    "移動プレミスト→コンフォリア": "move-to-conforia",
+    "移動コンフォリア→プレミスト": "move-to-premist",
+    "無印": "muji",
+    "3coins": "threecoins",
+    "ダイソー": "daiso",
+    "シモジマ": "shimojima",
+    "コンフォリア→タイ": "conforia-to-thai"
+  };
+  function normLabel(s){
+    return String(s).replace(/[\s　]/g, "").toLowerCase();
+  }
+  function resolveDest(label){
+    var key = normLabel(label);
+    if(DEST_ALIASES[key]) return DEST_ALIASES[key];
+    var found = null;
+    GROUPS.forEach(function(g){
+      g.sections.forEach(function(sec){
+        var cands = [sec.title, g.title + sec.title, g.title.replace(/で買うもの$/, "")];
+        if(g.sections.length === 1) cands.push(g.title);
+        cands.forEach(function(c){ if(normLabel(c) === key) found = sec.id; });
+      });
+    });
+    return found;
+  }
+  function parseBulk(text, fallbackSecId){
+    var out = {};
+    String(text).split(/\r?\n/).forEach(function(raw){
+      var line = cleanLine(raw);
+      if(!line) return;
+      if(line === "買い物メモ追加") return;
+      var secId = fallbackSecId, item = line;
+      var m = line.match(/^(.+?)[:：]\s*(.+)$/);
+      if(m){
+        var dest = resolveDest(m[1]);
+        if(dest){ secId = dest; item = m[2].trim(); }
+      }
+      if(!item) return;
+      if(!out[secId]) out[secId] = [];
+      out[secId].push(item);
+    });
+    return out;
+  }
+
   function render(){
     app.innerHTML = "";
     GROUPS.forEach(function(g){
@@ -561,15 +614,19 @@
       });
     });
     bulkAdd.addEventListener("click", function(){
-      var secId = bulkTarget.value;
-      var n = addItems(secId, bulkText.value);
-      if(n > 0){
+      var parsed = parseBulk(bulkText.value, bulkTarget.value);
+      var total = 0, touched = {};
+      Object.keys(parsed).forEach(function(secId){
+        parsed[secId].forEach(function(t){ state[secId].push({ t: t, c: false }); total++; });
+        touched[secId] = true;
+      });
+      if(total > 0){
         GROUPS.forEach(function(g){
-          g.sections.forEach(function(sec){ if(sec.id === secId){ ui[g.title] = true; } });
+          g.sections.forEach(function(sec){ if(touched[sec.id]){ ui[g.title] = true; } });
         });
-        saveUI(); render();
+        save(); saveUI(); render();
         bulkText.value = "";
-        bulkMsg.textContent = n + "件追加しました。";
+        bulkMsg.textContent = total + "件追加しました。";
       } else {
         bulkMsg.textContent = "追加できる行がありませんでした。";
       }
