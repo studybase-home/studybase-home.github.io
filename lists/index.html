@@ -31,6 +31,13 @@
   }
   main{max-width:640px; margin:0 auto; padding:16px 14px 48px;}
   h1{font-size:21px; margin:6px 2px 4px;}
+  .shortcut-bar{display:flex; gap:8px; margin:10px 2px 4px;}
+  .shortcut-bar a{
+    flex:1; text-align:center; text-decoration:none; font-size:15px; padding:11px 12px;
+    border:1px solid var(--line); border-radius:10px;
+    background:var(--accent-soft); color:var(--text);
+  }
+  section.sync{scroll-margin-top:12px;}
   p.note{color:var(--muted); font-size:13px; margin:0 2px 18px;}
   .group-head{
     display:flex; align-items:center; gap:10px;
@@ -124,8 +131,12 @@
 <main>
   <h1>買い物・移動リスト</h1>
   <p class="note">入力した内容はこのブラウザの中にだけ保存されます。項目の文字を押すと直せます。</p>
+  <nav class="shortcut-bar">
+    <a href="#sec-bulk">Museからもらう</a>
+    <a href="#sec-sync">Museに渡す</a>
+  </nav>
   <div id="app"></div>
-  <section class="sync">
+  <section class="sync" id="sec-bulk">
     <h2>まとめて追加</h2>
     <p class="note">リストを貼り付けると、1行ずつ項目として追加されます。行頭の「・」や「- [ ]」などの記号は自動で外れます。「買い物メモ追加」の形式（1行ごとに「追加先: 項目名」）で貼ると、選んだ追加先ではなく、行ごとの追加先へ振り分けて入ります。</p>
     <select id="bulk-target" aria-label="追加先のリスト"></select>
@@ -133,7 +144,7 @@
     <button type="button" id="bulk-add">一括追加</button>
     <p class="note" id="bulk-msg"></p>
   </section>
-  <section class="sync">
+  <section class="sync" id="sec-sync">
     <h2>Museに渡す</h2>
     <p class="note">今の内容を1つの文字列にしてコピーできます。その文字列をClaudeに貼ると、Claudeがそれをこのアプリの初期状態として公開し直します。次にアプリを開いたとき、スマホもパソコンもその内容に揃います。</p>
     <button type="button" id="sync-copy">今の内容を文字列でコピー</button>
